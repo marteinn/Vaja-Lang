@@ -120,7 +120,7 @@ Http.createServer() \
     ["host", "localhost:8080"]
   ]
 )""",
-        "{hostname: example.com, scheme: https, path: /about, port: 8080, anchor: , query: s=1, method: get, body: req body, headers: [[user-agent, curl/7.54.0], [host, localhost:8080]], protocol: {protocol: HTTP/1.1, major: 1, minor: 1}}")
+        "{hostname: example.com, scheme: https, path: /about, port: 8080, anchor: , query: s=1, method: get, body: req body, headers: [[host, localhost:8080], [user-agent, curl/7.54.0]], protocol: {protocol: HTTP/1.1, major: 1, minor: 1}}")
       ]
 
     for testPair in tests:

@@ -1,6 +1,7 @@
 import tables
 import uri
 import sequtils
+import algorithm
 import asynchttpserver, asyncdispatch
 from obj import
   Obj,
@@ -172,12 +173,15 @@ proc responseHandlerResponse(req: Request, response: Obj): Future[void] =
   req.respond(intCodeToHttpCode(code), body, newHttpHeaders(headers))
 
 proc reqToHandlerArgs(req: Request): seq[Obj] =
-  var headerObjs: seq[Obj] = @[]
+  var headerPairs: seq[(string, string)] = @[]
   for key, val in req.headers:
-    let obj: Obj = newArray(
-      arrayElements= @[newStr(strValue=key), newStr(strValue=val)]
-    )
-    headerObjs.add(obj)
+    headerPairs.add((key, val))
+  headerPairs.sort()
+
+  let headerObjs: seq[Obj] = headerPairs.map(
+    proc (pair: (string, string)): Obj =
+      newArray(arrayElements= @[newStr(strValue=pair[0]), newStr(strValue=pair[1])])
+  )
 
   let
     protocol: OrderedTable[string, Obj] = {
