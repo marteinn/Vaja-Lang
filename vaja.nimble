@@ -11,7 +11,7 @@ binDir        = "bin"
 
 # Dependencies
 
-requires "nim >= 1.0.0"
+requires "nim >= 1.6.0 & < 2.0.0"
 
 task test_lexer, "Test lexer":
   exec r"nim c -r tests/test_lexer.nim"

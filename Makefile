@@ -1,2 +1,2 @@
 compile:
-	nim --run c -o:bin/vaja src/vaja.nim
+	nim c -o:bin/vaja src/vaja.nim

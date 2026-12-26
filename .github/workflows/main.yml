@@ -6,9 +6,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: docker://nimlang/nim:latest
+      image: docker://nimlang/nim:1.6.20
     steps:
-    - uses: actions/checkout@v1
+    - uses: actions/checkout@v4
+    - name: Install pcre
+      run: apt-get update && apt-get install -y libpcre3
     - name: Run tests
       run: nimble test
 
