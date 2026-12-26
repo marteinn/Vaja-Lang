@@ -1,0 +1,25 @@
+let handler = fn (req)
+  {
+    "status": 201,
+    "body": req.method ++ " " ++ req.path,
+    "headers": [["Content-Type", "text/plain"]]
+  }
+end
+
+let call = fn (url, method)
+  Http.createServer() |> Http.addHandler(handler) |> Http.call(url, method, "", [["host", "example.com"]])
+end
+
+UnitTest.suite("Http", [
+  UnitTest.test("handler response is returned", fn ()
+    let res = call("/about", "post").response
+    return (res.status == 201) and (res.body == "post /about")
+  end),
+  UnitTest.test("request is mapped for the handler", fn ()
+    let req = call("https://example.com:8080/about?s=1", "get").request
+    return UnitTest.assertEqual(
+      ["example.com", "https", "8080", "s=1", [["host", "example.com"]]],
+      [req.hostname, req.scheme, req.port, req.query, req.headers]
+    )
+  end)
+])

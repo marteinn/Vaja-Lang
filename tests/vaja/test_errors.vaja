@@ -1,0 +1,28 @@
+let suite = UnitTest.suite
+let test = UnitTest.test
+let assertError = UnitTest.assertError
+
+suite("Errors", [
+  test("unknown name", fn () -> assertError(fn () -> missing, "Name missing is not defined")),
+  test("variables cannot be reassigned", fn ()
+    assertError(fn ()
+      let x = 1
+      let x = 2
+    end, "Variable x cannot be reassigned")
+  end),
+  test("unsupported infix operator", fn () -> assertError(fn () -> "a" + "b", "Unknown infix operator +")),
+  test("unsupported prefix operator", fn () -> assertError(fn () -> -true, "Prefix operator \"-\" does not support type OTBoolean")),
+  test("too many arguments", fn () -> assertError(fn () -> (fn (x, y) -> x)(1, 2, 3), "Function with arity 2 called with 3 arguments")),
+  test("no matching function clause", fn ()
+    fn greet("tom") -> 1
+    return assertError(fn () -> greet("lou"), "Function is undefined")
+  end),
+  test("no matching case clause", fn () -> assertError(fn () -> case (2) of 1 -> 2 end, "No clause matching")),
+  test("missing hashmap key", fn () -> assertError(fn () -> {"b": 1}.name, "Key name not found")),
+  test("missing array index", fn () -> assertError(fn () -> [1, 2][5], "Key 5 not found")),
+  test("errors propagate through expressions", fn () -> assertError(fn () -> [1, missing] == [1], "Name missing is not defined")),
+  test("ignored names cannot be read", fn ()
+    fn greet(_name) -> _name
+    return assertError(fn () -> greet("jane"), "Invalid use of _name, it represents a value to be ignored")
+  end)
+])

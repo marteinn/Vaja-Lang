@@ -1,0 +1,19 @@
+macro unless(condition, consequence, alternative)
+  quote(if (not unquote(condition))
+      unquote(consequence)
+    else
+      unquote(alternative)
+    end)
+end
+
+let reverse = macro (a, b)
+  quote(unquote(b) - unquote(a))
+end
+
+let usesUnless = fn () -> unless(1 > 2, "expanded", "not expanded")
+let usesReverse = fn () -> reverse(2, 10)
+
+UnitTest.suite("Macros", [
+  UnitTest.test("named macro", fn () -> usesUnless() == "expanded"),
+  UnitTest.test("anonymous macro", fn () -> usesReverse() == 8)
+])

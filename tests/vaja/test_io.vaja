@@ -1,0 +1,7 @@
+UnitTest.suite("IO", [
+  UnitTest.test("readFile is relative to the test file", fn () -> IO.readFile("io_read.txt") == "Example text"),
+  UnitTest.test("writeFile then readFile", fn ()
+    let written = "io_write.tmp" |> IO.writeFile("round trip")
+    return written and (IO.readFile("io_write.tmp") == "round trip")
+  end)
+])

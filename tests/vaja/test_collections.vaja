@@ -18,7 +18,26 @@ suite("Collections", [
   end),
   test("arrays compare by value", fn () -> UnitTest.assertEqual([2, 4, 6, 8], Array.map(fn (x) -> x * 2, numbers))),
   test("hashmaps compare by value", fn () -> {"black": "000000", "red": "FF0000"} == colors),
+  test("Array.tail", fn () -> UnitTest.assertEqual([2, 3, 4], Array.tail(numbers))),
+  test("Array.append", fn () -> UnitTest.assertEqual([1, 2, 3, 4], Array.append([1, 2], [3, 4]))),
+  test("Array.deleteAt", fn () -> UnitTest.assertEqual([2, 3, 4], Array.deleteAt(0, numbers))),
+  test("Array.replaceAt", fn () -> UnitTest.assertEqual([1, 55, 3, 4], Array.replaceAt(1, 55, numbers))),
+  test("destructuring ignores _", fn ()
+    let [_, second, _third] = numbers
+    return second == 2
+  end),
+  test("nested collections", fn () -> {"list": [1, {"deep": true}]}.list[1].deep),
   test("hashmap index", fn () -> colors["red"] == "FF0000"),
+  test("HashMap.hasKey", fn () -> HashMap.hasKey("red", colors) and not HashMap.hasKey("blue", colors)),
+  test("HashMap.get with default", fn () -> (HashMap.get("red", "", colors) == "FF0000") and (HashMap.get("blue", "none", colors) == "none")),
+  test("HashMap.remove", fn () -> UnitTest.assertEqual({"black": "000000"}, HashMap.remove("red", colors))),
+  test("HashMap.update", fn () -> UnitTest.assertEqual({"a": 2}, {"a": 1} |> HashMap.update("a", 2))),
+  test("HashMap.update on missing key", fn () -> UnitTest.assertError(fn () -> {"a": 1} |> HashMap.update("b", 2), "Key b not found")),
+  test("HashMap.empty", fn () -> HashMap.len(HashMap.empty()) == 0),
+  test("HashMap.toArray", fn () -> UnitTest.assertEqual([["a", 1], ["b", 2]], HashMap.toArray({"a": 1, "b": 2}))),
+  test("HashMap.map", fn () -> UnitTest.assertEqual({"a": 2, "b": 4}, HashMap.map(fn (_, value) -> value * 2, {"a": 1, "b": 2}))),
+  test("HashMap.filter", fn () -> UnitTest.assertEqual({"b": 2}, HashMap.filter(fn (key, _) -> key == "b", {"a": 1, "b": 2}))),
+  test("HashMap.reduce", fn () -> HashMap.reduce(fn (acc, curr, _key) -> acc + curr, 0, {"a": 1, "b": 2, "c": 3}) == 6),
   test("hashmap dot access", fn () -> colors.black == "000000"),
   test("HashMap.insert returns a new hashmap", fn ()
     let more = HashMap.insert("white", "FFFFFF", colors)

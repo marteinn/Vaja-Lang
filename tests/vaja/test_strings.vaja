@@ -9,5 +9,28 @@ suite("Strings", [
   test("String.join", fn () -> String.join(",", ["a", "b"]) == "a,b"),
   test("String.split", fn () -> Array.len(String.split(",", "a,b,c")) == 3),
   test("Regex.contains", fn () -> Regex.contains(Regex.fromString("a+"), "caaat")),
-  test("Base64.encode", fn () -> Base64.encode("krautrock") == "a3JhdXRyb2Nr")
+  test("Base64.encode", fn () -> Base64.encode("krautrock") == "a3JhdXRyb2Nr"),
+  test("Base64.decode reverses encode", fn () -> Base64.decode(Base64.encode("krautrock")) == "krautrock"),
+  test("String.split and String.join", fn () -> String.join("-", String.split(" ", "tago mago")) == "tago-mago"),
+  test("String.append", fn () -> String.append("abc", "def") == "abcdef"),
+  test("String.slice", fn () -> String.slice(0, 4, "hello world") == "hell"),
+  test("String.left and String.right", fn () -> (String.left(4, "Future days") == "Futu") and (String.right(4, "Tago Mago") == "Mago")),
+  test("String.contains", fn () -> String.contains("go Ma", "Tago Mago") and not String.contains("Hello", "Tago Mago")),
+  test("String.toArray", fn () -> UnitTest.assertEqual(["a", "b"], String.toArray("ab"))),
+  test("String.map", fn ()
+    let underscored = String.map(fn (char)
+      if (char == ".") "_" else char end
+    end, "a.b")
+    return underscored == "a_b"
+  end),
+  test("String.filter", fn () -> String.filter(fn (char) -> char != ".", "a.b.c") == "abc"),
+  test("String.reduce", fn () -> ("abcdef" |> String.reduce(fn (acc, curr) -> curr ++ acc, "")) == "fedcba"),
+  test("Regex.find returns groups", fn ()
+    let regex = "^(c)a(t) people" |> Regex.fromString()
+    return UnitTest.assertEqual(["c", "t"], Regex.find(regex, "cat people"))
+  end),
+  test("Regex.find without match", fn ()
+    let regex = Regex.fromString("^(c)a(t)")
+    return UnitTest.assertEqual([], Regex.find(regex, "HELLO"))
+  end)
 ])

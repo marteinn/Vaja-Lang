@@ -1,0 +1,9 @@
+UnitTest.suite("JSON", [
+  UnitTest.test("toJSON scalars", fn () -> (JSON.toJSON(1) == "1") and (JSON.toJSON(nil) == "null")),
+  UnitTest.test("toJSON collections", fn () -> JSON.toJSON({"list": [1, true, 5.5]}) == "{\"list\":[1,true,5.5]}"),
+  UnitTest.test("fromJSON", fn () -> UnitTest.assertEqual({"list": [1, true, 1.1], "name": "hej"}, JSON.fromJSON("{\"name\": \"hej\", \"list\": [1, true, 1.1]}"))),
+  UnitTest.test("round trip", fn ()
+    let data = {"a": [1, 2], "b": {"c": "d"}}
+    return UnitTest.assertEqual(data, JSON.fromJSON(JSON.toJSON(data)))
+  end)
+])

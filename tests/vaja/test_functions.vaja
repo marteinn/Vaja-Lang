@@ -34,5 +34,39 @@ suite("Functions", [
   test("pipe operator", fn () -> (3 |> double() |> inc()) == 7),
   test("composition right to left", fn () -> (inc << double)(3) == 7),
   test("composition left to right", fn () -> (inc >> double)(3) == 8),
-  test("identity and always", fn () -> (identity(5) == 5) and (always(1)(2) == 1))
+  test("identity and always", fn () -> (identity(5) == 5) and (always(1)(2) == 1)),
+  test("pipe right to left", fn () -> (double() <| 3) == 6),
+  test("standard library functions are curried", fn ()
+    let doubleAll = Array.map(double)
+    return UnitTest.assertEqual([2, 4], doubleAll([1, 2]))
+  end),
+  test("curried functions in a pipe", fn () -> UnitTest.assertEqual([4, 8], [1, 2] |> Array.map(double) |> Array.map(double))),
+  test("pattern matching on arity", fn ()
+    fn describe(a) -> "one"
+    fn describe(a, b) -> "two"
+    return (describe(1) == "one") and (describe(1, 2) == "two")
+  end),
+  test("pattern matching mixes literals and names", fn ()
+    fn speak(name, "whispers") -> name ++ " whispers"
+    fn speak(name, "sings") -> name ++ " sings"
+    return speak("martin", "sings") == "martin sings"
+  end),
+  test("ignored parameters", fn ()
+    fn second(_, b) -> b
+    return second(1, 2) == 2
+  end),
+  test("closures capture their scope", fn ()
+    let base = 10
+    let addBase = fn (x) -> x + base
+    return addBase(5) == 15
+  end),
+  test("early return", fn ()
+    let f = fn (x)
+      if (x > 0)
+        return "positive"
+      end
+      "not positive"
+    end
+    return (f(1) == "positive") and (f(-1) == "not positive")
+  end)
 ])
