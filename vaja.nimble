@@ -26,9 +26,10 @@ task test_vaja, "Run the Väja test suite":
   exec "bin/vaja --test tests/vaja"
 
 task test, "Run all tests":
+  exec "nim c -o:bin/vaja src/vaja.nim"
   for file in testFiles("tests", ".nim"):
     exec "nim c -r " & file
-  exec "nimble test_vaja"
+  exec "bin/vaja --test tests/vaja"
 
 task test_lexer, "Test lexer":
   exec r"nim c -r tests/test_lexer.nim"
@@ -86,6 +87,10 @@ task test_builtins_unittest, "Test unittest module":
 
 task test_test_runner, "Test test runner":
   exec r"nim c -r tests/test_test_runner.nim"
+
+task test_cli, "Test the vaja command line":
+  exec "nim c -o:bin/vaja src/vaja.nim"
+  exec r"nim c -r tests/test_cli.nim"
 
 task test_symbol_table, "Test symbol table":
   exec r"nim c -r tests/test_symbol_table.nim"

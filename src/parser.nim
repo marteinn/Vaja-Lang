@@ -94,7 +94,6 @@ proc expectPeek(parser: var Parser, tokenType: TokenType): bool =
   if parser.peekToken.tokenType != tokenType:
     var errorMsg = "Expected token to be " & $(tokenType) & " got " & $(parser.peekToken.tokenType)
     parser.errors.add(errorMsg)
-    echo errorMsg
     return false
 
   discard parser.nextParserToken()
@@ -412,16 +411,23 @@ proc parseModule*(parser: var Parser): seq[Node] # Forward declaration
 proc parseImport(parser: var Parser): Node =
   discard parser.nextParserToken()
 
-  # TODO: Create parser function
   let
     moduleName: string = parser.curToken.literal
     filePath: string = moduleName & ".vaja"
+  var source: string
+  try:
     source = readFile(filePath)
+  except IOError:
+    parser.errors.add("Cannot import " & moduleName & ", " & filePath & " not found")
+    return nil
+
   var
     lexer: Lexer = newLexer(source=source)
-    parser: Parser = newParser(lexer=lexer)
+    moduleParser: Parser = newParser(lexer=lexer)
 
-  let moduleStatements: seq[Node] = parser.parseModule()
+  let moduleStatements: seq[Node] = moduleParser.parseModule()
+  for error in moduleParser.errors:
+    parser.errors.add("In module " & moduleName & ": " & error)
   return newModule(moduleName=moduleName, moduleStatements=moduleStatements)
 
 type PrefixFunction = proc (parser: var Parser): Node
@@ -598,7 +604,6 @@ proc parseExpression(parser: var Parser, precedence: int): Node =
   if prefixFn == nil:
     var errorMsg = "No prefix found for " & $(parser.curToken.tokenType)
     parser.errors.add(errorMsg)
-    echo errorMsg
     return
 
   var

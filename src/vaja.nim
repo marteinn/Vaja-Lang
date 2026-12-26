@@ -65,14 +65,20 @@ if mode == RMRepl:
 
   while true:
     stdout.write ">> "
+    var source: string
+    if not stdin.readLine(source):
+      echo ""
+      quit(QuitSuccess)
+
     var
-      source: string = readLine(stdin)
       lexer: Lexer = newLexer(source=source)
       parser: Parser = newParser(lexer=lexer)
       program: Node = parser.parseProgram()
       byteCode: Bytecode
 
     if len(parser.errors) > 0:
+      for error in parser.errors:
+        echo error
       continue
 
     defineMacros(program, macroEnv)
@@ -115,9 +121,13 @@ if mode == RMFile:
   var
     env: Env = newEnv()
     macroEnv: Env = newEnv()
-  let
-    filePath = execFiles[0]
+  let filePath = execFiles[0]
+  var fileContent: string
+  try:
     fileContent = readFile(filePath)
+  except IOError:
+    echo "Cannot read file " & filePath
+    quit(QuitFailure)
 
   setCurrentDir(parentDir(filePath))
 
@@ -128,6 +138,8 @@ if mode == RMFile:
     program: Node = parser.parseProgram()
 
   if len(parser.errors) > 0:
+    for error in parser.errors:
+      echo error
     quit(QuitFailure)
 
   defineMacros(program, macroEnv)

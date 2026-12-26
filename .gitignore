@@ -21,5 +21,6 @@ tests/test_vm
 tests/test_symbol_table
 tests/test_builtins_unittest
 tests/test_test_runner
+tests/test_cli
 tests/vaja/*.tmp
 docs/wacig*
