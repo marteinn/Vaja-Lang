@@ -15,6 +15,7 @@ suite("Basics", [
   test("logical operators", fn () -> (true or false) and not false),
   test("not nil is true", fn () -> not nil),
   test("if expression", fn () -> if (2 > 1) true else false end),
+  test("nil condition counts as false", fn () -> if (nil) false else true end),
   test("if without else is nil", fn () -> type(if (false) 1 end) == "nil"),
   test("case expression", fn ()
     let res = case (1 > 2)

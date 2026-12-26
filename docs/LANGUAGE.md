@@ -187,6 +187,8 @@ let value = if (1 > 2) true else false end
 let value2 = if (false) 1 end  # nil
 ```
 
+The condition must be a boolean. `nil` counts as `false`, any other value returns the error `If condition must be a boolean, got OTInteger`.
+
 ## Case
 
 ```

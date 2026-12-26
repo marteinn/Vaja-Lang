@@ -379,7 +379,13 @@ proc pipeIntoCall(token: Token, target: Node, value: Node): Node =
   return newCallExpression(token=token, callFunction=target, callArguments= @[value])
 
 proc evalIfExpression(node: Node, env: var Env): Obj =
-  var condition: Obj = eval(node.ifCondition, env)
+  let condition: Obj = eval(node.ifCondition, env)
+  if isError(condition):
+    return condition
+  if condition.objType notin [ObjType.OTBoolean, ObjType.OTNil]:
+    return newError(
+      errorMsg="If condition must be a boolean, got " & $condition.objType
+    )
   if condition == OBJ_TRUE:
     return eval(node.ifConsequence, env)
   if node.ifAlternative != nil:

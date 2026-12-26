@@ -287,6 +287,8 @@ b()""", TestValue(valueType: TVTNil)),
       ("if (true) 1 else 2 end", TestValue(valueType: TVTInt, intValue: 1)),
       ("if (false) 1 else 2 end", TestValue(valueType: TVTInt, intValue: 2)),
       ("if (false) 10 end", TestValue(valueType: TVTNil)),
+      ("if (if (false) true end) 10 else 20 end", TestValue(valueType: TVTInt, intValue: 20)),
+      ("if (1) 10 end", TestValue(valueType: TVTVMError, vmErrorMsg: "If condition must be a boolean, got OTInteger")),
       ("if (if (false) true else false end) 10 else 20 end", TestValue(
         valueType: TVTInt, intValue: 20
       )),

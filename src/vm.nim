@@ -342,7 +342,9 @@ method runVM*(vm: var VM): VMError {.base.} =
         vm.currentFrame().ip += 2
 
         let condition = vm.pop()
-        if not condition.boolValue:
+        if condition.objType notin [ObjType.OTBoolean, ObjType.OTNil]:
+          return VMError(message: fmt"If condition must be a boolean, got {condition.objType}")
+        if condition.objType == ObjType.OTNil or not condition.boolValue:
           vm.currentFrame().ip = pos - 1
       of OpJump:
         let pos = readUint16(
