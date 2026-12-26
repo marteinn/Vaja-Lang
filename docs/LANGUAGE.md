@@ -187,6 +187,18 @@ end
 ```
 
 
+## Equality
+
+`==` and `!=` work on all types. Arrays are equal when their elements are equal in order, hashmaps when they have the same keys with equal values, in any order. Integers and floats compare by value, so `1 == 1.0` is `true`. Values of different types are never equal, `1 == "1"` is `false`. Functions and other values are only equal to themselves.
+
+```
+[1, [2]] == [1, [2]]  # true
+{"a": 1, "b": 2} == {"b": 2, "a": 1}  # true
+```
+
+Function pattern matching and `case` use the same equality.
+
+
 ## Operator table
 
 | Operator  | Binary                         | Unary                           |
@@ -262,6 +274,15 @@ UnitTest.suite("My test suite", [
 | `suite: string, array[test]`                                                 |
 | `test: string, function`                                                     |
 | `setup: function`                                                            |
+| `assertEqual: expected, actual`                                              |
+| `assertError: function, string`                                              |
+
+A test passes when its function returns `true`. `assertEqual` returns `true` or an error showing both values, `assertError` calls a function without arguments and returns `true` if it returned an error with the given message.
+
+```
+UnitTest.test("doubles", fn () -> UnitTest.assertEqual([2, 4], Array.map(fn (x) -> x * 2, [1, 2])))
+UnitTest.test("unknown name", fn () -> UnitTest.assertError(fn () -> foo, "Name foo is not defined"))
+```
 
 
 ## Builtin modules

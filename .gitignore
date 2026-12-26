@@ -19,4 +19,5 @@ tests/test_code
 tests/test_compiler
 tests/test_vm
 tests/test_symbol_table
+tests/test_builtins_unittest
 docs/wacig*

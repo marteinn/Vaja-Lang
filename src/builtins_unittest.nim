@@ -8,8 +8,17 @@ from obj import
   newError,
   newArray,
   newStr,
-  inspect
+  newEnv,
+  Env,
+  inspect,
+  compareObj,
+  OBJ_TRUE
 import test_utils
+
+proc describe(obj: Obj, other: Obj): string =
+  if obj.objType == other.objType:
+    return obj.inspect()
+  return obj.inspect() & " (" & $obj.objType & ")"
 
 proc unitTestSuite(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 2)
@@ -42,10 +51,42 @@ proc unitTestTest(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
     arrayElements: seq[Obj] = @[newStr(strValue="test"), nameObj, exp]
   return newArray(arrayElements=arrayElements)
 
+proc unitTestAssertEqual(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 2, unitTestAssertEqual)
+
+  let
+    expected: Obj = arguments[0]
+    actual: Obj = arguments[1]
+  if compareObj(expected, actual):
+    return OBJ_TRUE
+  return newError(
+    errorMsg="expected " & describe(expected, actual) & ", got " & describe(actual, expected)
+  )
+
+proc unitTestAssertError(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 2, unitTestAssertError)
+  requireArgOfTypes(arguments, 0, @[ObjType.OTFunction, ObjType.OTFunctionGroup])
+  requireArgOfType(arguments, 1, ObjType.OTString)
+
+  let
+    fn: Obj = arguments[0]
+    expectedMsg: string = arguments[1].strValue
+  var env: Env = newEnv()
+  let res: Obj = applyFn(fn, @[], env)
+
+  if res == nil or res.objType != ObjType.OTError:
+    let got: string = if res == nil: "nil" else: res.inspect()
+    return newError(errorMsg="expected error " & expectedMsg & ", got " & got)
+  if res.errorMsg != expectedMsg:
+    return newError(errorMsg="expected error " & expectedMsg & ", got error " & res.errorMsg)
+  return OBJ_TRUE
+
 let functions*: OrderedTable[string, Obj] = {
   "suite": newBuiltin(builtinFn=unitTestSuite),
   "setup": newBuiltin(builtinFn=unitTestSetup),
   "test": newBuiltin(builtinFn=unitTestTest),
+  "assertEqual": newBuiltin(builtinFn=unitTestAssertEqual),
+  "assertError": newBuiltin(builtinFn=unitTestAssertError),
 }.toOrderedTable
 
 let unitTestModule*: Obj = newBuiltinModule(moduleFns=functions)

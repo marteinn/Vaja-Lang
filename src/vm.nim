@@ -17,6 +17,7 @@ from obj import
   newHashMap,
   newCompiledFunction,
   newClosure,
+  compareObj,
   `$`
 from code import
   Instructions,
@@ -164,9 +165,9 @@ method execComparison(vm: var VM, opCode: OpCode): VMError {.base.} =
 
   case opCode:
     of OpEqual:
-      return vm.push(toBoolObj(leftObj == rightObj))
+      return vm.push(toBoolObj(compareObj(leftObj, rightObj)))
     of OpNotEqual:
-      return vm.push(toBoolObj(leftObj != rightObj))
+      return vm.push(toBoolObj(not compareObj(leftObj, rightObj)))
     else:
       return VMError(message: fmt"Unknown operation {opCode}")
 

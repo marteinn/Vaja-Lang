@@ -76,21 +76,41 @@ type
     outer*: Env
 
 proc compareObj*(a: Obj, b: Obj): bool =
+  if a.objType == OTInteger and b.objType == OTFloat:
+    return float(a.intValue) == b.floatValue
+  if a.objType == OTFloat and b.objType == OTInteger:
+    return a.floatValue == float(b.intValue)
   if a.objType != b.objType:
     return false
-  return case a.objType:
+  case a.objType:
     of OTInteger:
-      a.intValue == b.intValue
+      return a.intValue == b.intValue
     of OTFloat:
-      a.floatValue == b.floatValue
+      return a.floatValue == b.floatValue
     of OTString:
-      a.strValue == b.strValue
+      return a.strValue == b.strValue
     of OTBoolean:
-      a.boolValue == b.boolValue
+      return a.boolValue == b.boolValue
     of OTNil:
-      true
+      return true
+    of OTArray:
+      if len(a.arrayElements) != len(b.arrayElements):
+        return false
+      for i in 0 ..< len(a.arrayElements):
+        if not compareObj(a.arrayElements[i], b.arrayElements[i]):
+          return false
+      return true
+    of OTHashMap:
+      if len(a.hashMapElements) != len(b.hashMapElements):
+        return false
+      for key, value in a.hashMapElements:
+        if not b.hashMapElements.hasKey(key):
+          return false
+        if not compareObj(value, b.hashMapElements[key]):
+          return false
+      return true
     else:
-      false
+      return a == b
 
 proc newEnv*(): Env =
   return Env(store: initTable[string, Obj]())

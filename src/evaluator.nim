@@ -117,10 +117,6 @@ proc evalInfixIntegerExpression(operator: string, left: Obj, right: Obj): Obj =
       return newInteger(left.intValue mod right.intValue)
     of "**":
       return newInteger(left.intValue ^ right.intValue)
-    of "==":
-      return toBoolObj(left.intValue == right.intValue)
-    of "!=":
-      return toBoolObj(left.intValue != right.intValue)
     of ">":
       return toBoolObj(left.intValue > right.intValue)
     of ">=":
@@ -146,18 +142,14 @@ proc evalInfixFloatExpression(operator: string, left: Obj, right: Obj): Obj =
       return newFloat(leftValue * rightValue)
     of "/":
       return newFloat(leftValue / rightValue)
-    of "==":
-      return toBoolObj(left.floatValue == right.floatValue)
-    of "!=":
-      return toBoolObj(left.floatValue != right.floatValue)
     of ">":
-      return toBoolObj(left.floatValue > right.floatValue)
+      return toBoolObj(leftValue > rightValue)
     of ">=":
-      return toBoolObj(left.floatValue >= right.floatValue)
+      return toBoolObj(leftValue >= rightValue)
     of "<":
-      return toBoolObj(left.floatValue < right.floatValue)
+      return toBoolObj(leftValue < rightValue)
     of "<=":
-      return toBoolObj(left.floatValue <= right.floatValue)
+      return toBoolObj(leftValue <= rightValue)
 
   return newError(errorMsg="Unknown infix operator " & operator)
 
@@ -165,10 +157,6 @@ proc evalInfixStringExpression(operator: string, left: Obj, right: Obj): Obj =
   case operator:
     of "++":
       return newStr(left.strValue & right.strValue)
-    of "==":
-      return toBoolObj(left.strValue == right.strValue)
-    of "!=":
-      return toBoolObj(left.strValue != right.strValue)
 
   return newError(errorMsg="Unknown infix operator " & operator)
 
@@ -178,10 +166,6 @@ proc evalInfixBooleanExpression(operator: string, left: Obj, right: Obj): Obj =
       return toBoolObj(left.boolValue and right.boolValue)
     of "or":
       return toBoolObj(left.boolValue or right.boolValue)
-    of "==":
-      return toBoolObj(left.boolValue == right.boolValue)
-    of "!=":
-      return toBoolObj(left.boolValue != right.boolValue)
 
   return newError(errorMsg="Unknown infix operator " & operator)
 
@@ -194,6 +178,14 @@ proc evalInfixArrayExpression(operator: string, left: Obj, right: Obj): Obj =
   return newError(errorMsg="Unknown infix operator " & operator)
 
 proc evalInfixExpression(operator: string, left: Obj, right: Obj): Obj =
+  if left.isError():
+    return left
+  if right.isError():
+    return right
+  if operator == "==":
+    return toBoolObj(compareObj(left, right))
+  if operator == "!=":
+    return toBoolObj(not compareObj(left, right))
   if left.objType == ObjType.OTInteger and right.objType == ObjType.OTInteger:
     return evalInfixIntegerExpression(operator, left, right)
   if left.hasNumberType() and right.hasNumberType():

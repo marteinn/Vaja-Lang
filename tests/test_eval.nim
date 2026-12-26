@@ -197,6 +197,9 @@ a""", "Variable a cannot be reassigned"),
         ("cat.name", "Index operation is not supported"),
         ("""{"b": 1}.name""", "Key name not found"),
         ("""{a: 1}""", "Only string indexes are allowed, found OTError"),
+        ("a == 1", "Name a is not defined"),
+        ("1 != a", "Name a is not defined"),
+        ("[1, a] == [1]", "Name a is not defined"),
       ]
 
     for testPair in tests:
@@ -230,6 +233,39 @@ a""", "Variable a cannot be reassigned"),
         #("(true and false) or false", "true"),
         #("function a () return false end; a() or false", False),
         #("function a () return true end; a() and true", True),
+      ]
+
+    for testPair in tests:
+      var evaluated: Obj = evalSource(testPair[0])
+      check evaluated.objType == ObjType.OTBoolean
+      check evaluated.inspect() == testPair[1]
+
+  test "equality":
+    var
+      tests: ExpectedEvals = @[
+        ("1 == 1.0", "true"),
+        ("1.0 != 1", "false"),
+        ("1 == 1.5", "false"),
+        ("1.5 > 1", "true"),
+        ("1 >= 1.5", "false"),
+        ("1 <= 1.0", "true"),
+        ("nil == nil", "true"),
+        ("nil == false", "false"),
+        ("1 == \"1\"", "false"),
+        ("1 != \"1\"", "true"),
+        ("[] == []", "true"),
+        ("[1, \"a\", [2.0]] == [1, \"a\", [2]]", "true"),
+        ("[1, 2] == [2, 1]", "false"),
+        ("[1, 2] == [1, 2, 3]", "false"),
+        ("[1, 2] != [1, 2]", "false"),
+        ("{} == {}", "true"),
+        ("""{"a": 1, "b": [1]} == {"b": [1], "a": 1}""", "true"),
+        ("""{"a": 1} == {"a": 2}""", "false"),
+        ("""{"a": 1} == {"b": 1}""", "false"),
+        ("""{"a": 1} == {"a": 1, "b": 2}""", "false"),
+        ("""{"a": [1]} == [1]""", "false"),
+        ("let f = fn (x) -> x; f == f", "true"),
+        ("(fn (x) -> x) == (fn (x) -> x)", "false"),
       ]
 
     for testPair in tests:
@@ -404,6 +440,10 @@ hello(2)""", "22"),
 fn hello(name, 1) -> 31
 fn hello(name, 2) -> 32
 hello("tom", 1)""", "31"),
+      ("""
+fn first([1, 2]) -> "pair"
+fn first(x) -> "other"
+first([1, 2])""", "pair"),
       ]
 
     for testPair in tests:
@@ -493,6 +533,12 @@ case (a)
   of "hi" -> 2
 end
 """, "1"),
+        ("""
+case ({"status": 200})
+  of {"status": 404} -> "missing"
+  of {"status": 200} -> "ok"
+end
+""", "ok"),
       ]
 
     for testPair in tests:

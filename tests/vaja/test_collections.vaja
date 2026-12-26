@@ -16,6 +16,8 @@ suite("Collections", [
     let pushed = Array.push(5, numbers)
     return (Array.len(numbers) == 4) and (Array.len(pushed) == 5)
   end),
+  test("arrays compare by value", fn () -> UnitTest.assertEqual([2, 4, 6, 8], Array.map(fn (x) -> x * 2, numbers))),
+  test("hashmaps compare by value", fn () -> {"black": "000000", "red": "FF0000"} == colors),
   test("hashmap index", fn () -> colors["red"] == "FF0000"),
   test("hashmap dot access", fn () -> colors.black == "000000"),
   test("HashMap.insert returns a new hashmap", fn ()

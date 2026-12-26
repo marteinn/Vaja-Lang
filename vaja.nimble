@@ -81,5 +81,8 @@ task test_compiler, "Test compiler":
 task test_vm, "Test vm":
   exec r"nim c -r tests/test_vm.nim"
 
+task test_builtins_unittest, "Test unittest module":
+  exec r"nim c -r tests/test_builtins_unittest.nim"
+
 task test_symbol_table, "Test symbol table":
   exec r"nim c -r tests/test_symbol_table.nim"
