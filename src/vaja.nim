@@ -6,7 +6,7 @@ from strutils import startsWith, endsWith
 from lexer import newLexer, Lexer
 from ast import Node, toCode
 from parser import newParser, Parser, parseProgram
-from obj import Obj, Env, newEnv, inspect
+from obj import Obj, ObjType, Env, newEnv, inspect
 from evaluator import eval
 from eval_macro_expansion import defineMacros, expandMacros
 from compiler import newCompiler, compile, toBytecode, Bytecode
@@ -148,6 +148,9 @@ if mode == RMFile:
     expandedProgram: Node = expandMacros(program, macroEnv)
     evaluated: Obj = eval(expandedProgram, env)
   echo evaluated.inspect()
+
+  if evaluated != nil and evaluated.objType == ObjType.OTError:
+    quit(QuitFailure)
 
 if mode == RMTestRunner:
   echo "=== Running test framework === "

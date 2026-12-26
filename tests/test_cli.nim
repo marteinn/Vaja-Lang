@@ -53,3 +53,13 @@ suite "cli tests":
     let res = runFile("does_not_exist.vaja")
     check res.exitCode == 1
     check res.output.contains("Cannot read file does_not_exist.vaja")
+
+  test "file that evaluates fine exits 0":
+    let res = runFile("ok.vaja")
+    check res.exitCode == 0
+    check res.output.contains("2")
+
+  test "file that evaluates to an error prints it and exits 1":
+    let res = runFile("runtime_error.vaja")
+    check res.exitCode == 1
+    check res.output.contains("Name missing is not defined")

@@ -68,6 +68,8 @@ Väja
 2
 ```
 
+The result of the last expression is printed. If the file does not parse or evaluates to an error, `bin/vaja` prints the error and exits with 1.
+
 
 ## Language syntax
 See the [language](https://github.com/marteinn/Vaja-Lang/blob/master/docs/LANGUAGE.md) specification
