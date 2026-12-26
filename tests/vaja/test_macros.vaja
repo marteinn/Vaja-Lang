@@ -18,5 +18,6 @@ UnitTest.suite("Macros", [
   UnitTest.test("macro in a function stored with let", fn () -> usesUnless() == "expanded"),
   UnitTest.test("macro in call arguments", fn () -> identity(unless(1 > 2, "yes", "no")) == "yes"),
   UnitTest.test("macro in a pipe", fn () -> (reverse(1, 4) |> identity) == 3),
+  UnitTest.test("quotes compare by their code", fn () -> UnitTest.assertEqual(quote(3), quote(unquote(1 + 2)))),
   UnitTest.test("nested macros", fn () -> unless(1 > 2, unless(true, "inner no", "inner yes"), "outer no") == "inner yes")
 ])

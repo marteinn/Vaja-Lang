@@ -202,7 +202,7 @@ end
 
 ## Equality
 
-`==` and `!=` work on all types. Arrays are equal when their elements are equal in order, hashmaps when they have the same keys with equal values, in any order. Integers and floats compare by value, so `1 == 1.0` is `true`. Values of different types are never equal, `1 == "1"` is `false`. Functions and other values are only equal to themselves.
+`==` and `!=` work on all types. Arrays are equal when their elements are equal in order, hashmaps when they have the same keys with equal values, in any order. Integers and floats compare by value, so `1 == 1.0` is `true`. Values of different types are never equal, `1 == "1"` is `false`. Quotes are equal when they hold the same code. Functions and other values are only equal to themselves.
 
 ```
 [1, [2]] == [1, [2]]  # true

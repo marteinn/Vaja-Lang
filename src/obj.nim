@@ -109,6 +109,8 @@ proc compareObj*(a: Obj, b: Obj): bool =
         if not compareObj(value, b.hashMapElements[key]):
           return false
       return true
+    of OTQuote:
+      return a.quoteNode.toCode() == b.quoteNode.toCode()
     else:
       return a == b
 

@@ -275,6 +275,9 @@ a""", "Variable a cannot be reassigned"),
         ("""{"a": [1]} == [1]""", "false"),
         ("let f = fn (x) -> x; f == f", "true"),
         ("(fn (x) -> x) == (fn (x) -> x)", "false"),
+        ("quote(1 + 2) == quote(1 + 2)", "true"),
+        ("quote(1 + 2) == quote(2 + 1)", "false"),
+        ("quote(unquote(1 + 2)) == quote(3)", "true"),
       ]
 
     for testPair in tests:
