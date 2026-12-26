@@ -76,6 +76,12 @@ suite "vm tests":
     ]
     runTests(tests)
 
+  test "division by zero":
+    let tests: seq[(string, TestValue)] = @[
+      ("1 / 0", TestValue(valueType: TVTVMError, vmErrorMsg: "Division by zero")),
+    ]
+    runTests(tests)
+
   test "calling functions with arguments and bindings":
     let tests: seq[(string, TestValue)] = @[
       ("""let a = fn(a) a end

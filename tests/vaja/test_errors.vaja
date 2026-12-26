@@ -34,6 +34,11 @@ suite("Errors", [
       let x = 2
     end, "Variable x cannot be reassigned")
   end),
+  test("division by zero", fn () -> assertError(fn () -> 1 / 0, "Division by zero")),
+  test("float division by zero", fn () -> assertError(fn () -> 1.5 / 0.0, "Division by zero")),
+  test("zero divided by zero", fn () -> assertError(fn () -> 0 / 0, "Division by zero")),
+  test("modulo by zero", fn () -> assertError(fn () -> 5 % 0, "Division by zero")),
+  test("float modulo by zero", fn () -> assertError(fn () -> 5.5 % 0, "Division by zero")),
   test("unsupported infix operator", fn () -> assertError(fn () -> "a" + "b", "Unknown infix operator +")),
   test("unsupported prefix operator", fn () -> assertError(fn () -> -true, "Prefix operator \"-\" does not support type OTBoolean")),
   test("too many arguments", fn () -> assertError(fn () -> (fn (x, y) -> x)(1, 2, 3), "Function with arity 2 called with 3 arguments")),

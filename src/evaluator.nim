@@ -104,7 +104,13 @@ proc evalModule(node: Node, env: var Env): Obj =
   discard env.setVar(node.moduleName, module)
   return resultValue
 
+proc divisionByZero(): Obj =
+  newError(errorMsg="Division by zero")
+
 proc evalInfixIntegerExpression(operator: string, left: Obj, right: Obj): Obj =
+  if operator in ["/", "%"] and right.intValue == 0:
+    return divisionByZero()
+
   case operator:
     of "+":
       return newInteger(left.intValue + right.intValue)
@@ -117,6 +123,8 @@ proc evalInfixIntegerExpression(operator: string, left: Obj, right: Obj): Obj =
     of "%":
       return newInteger(left.intValue mod right.intValue)
     of "**":
+      if right.intValue < 0:
+        return newFloat(pow(float(left.intValue), float(right.intValue)))
       return newInteger(left.intValue ^ right.intValue)
     of ">":
       return toBoolObj(left.intValue > right.intValue)
@@ -134,6 +142,9 @@ proc evalInfixFloatExpression(operator: string, left: Obj, right: Obj): Obj =
     leftValue: float = left.promoteToFloatValue()
     rightValue: float = right.promoteToFloatValue()
 
+  if operator in ["/", "%"] and rightValue == 0.0:
+    return divisionByZero()
+
   case operator:
     of "+":
       return newFloat(leftValue + rightValue)
@@ -143,6 +154,10 @@ proc evalInfixFloatExpression(operator: string, left: Obj, right: Obj): Obj =
       return newFloat(leftValue * rightValue)
     of "/":
       return newFloat(leftValue / rightValue)
+    of "%":
+      return newFloat(leftValue mod rightValue)
+    of "**":
+      return newFloat(pow(leftValue, rightValue))
     of ">":
       return toBoolObj(leftValue > rightValue)
     of ">=":

@@ -212,6 +212,8 @@ method execBinaryIntOp(vm: var VM, opCode: OpCode): VMError {.base.} =
     of OpMul:
       return vm.push(newInteger(leftValue * rightValue))
     of OpDiv:
+      if rightValue == 0:
+        return VMError(message: "Division by zero")
       return vm.push(newFloat(leftValue / rightValue))
     else:
       return VMError(message: fmt"Unknown binary operation {opCode}")

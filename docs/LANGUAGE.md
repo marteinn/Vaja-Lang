@@ -235,6 +235,10 @@ Function pattern matching and `case` use the same equality.
 | `<<`      | Functional compositon R -> L   |                                 |
 | `>>`      | Functional compositon L -> R   |                                 |
 
+`/` always returns a float, `5 / 2` is `2.5`. `**` returns a float for a negative exponent, `2 ** -1` is `0.5`. `/`, `%` and `**` work on integers and floats.
+
+Dividing or taking the modulo by zero returns the error `Division by zero`, for integers and floats alike.
+
 Operators bind from loosest to tightest:
 
 1. `or`
