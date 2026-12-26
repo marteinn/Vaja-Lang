@@ -23,7 +23,7 @@ suite("Functions", [
     end
     return f(1) == 2
   end),
-  test("pattern matching on literals", fn () -> (greet("john") == "john sings") and (greet("ringo") == "ringo drums")),
+  test("pattern matching on literals", fn () -> greet("john") == "john sings" and greet("ringo") == "ringo drums"),
   test("pattern matching fallback", fn () -> greet("paul") == "paul hums"),
   test("closures", fn () -> adder(1)(2) == 3),
   test("recursion", fn () -> factorial(5) == 120),
@@ -34,7 +34,7 @@ suite("Functions", [
   test("pipe operator", fn () -> (3 |> double() |> inc()) == 7),
   test("composition right to left", fn () -> (inc << double)(3) == 7),
   test("composition left to right", fn () -> (inc >> double)(3) == 8),
-  test("identity and always", fn () -> (identity(5) == 5) and (always(1)(2) == 1)),
+  test("identity and always", fn () -> identity(5) == 5 and always(1)(2) == 1),
   test("pipe right to left", fn () -> (double() <| 3) == 6),
   test("standard library functions are curried", fn ()
     let doubleAll = Array.map(double)
@@ -44,7 +44,7 @@ suite("Functions", [
   test("pattern matching on arity", fn ()
     fn describe(a) -> "one"
     fn describe(a, b) -> "two"
-    return (describe(1) == "one") and (describe(1, 2) == "two")
+    return describe(1) == "one" and describe(1, 2) == "two"
   end),
   test("pattern matching mixes literals and names", fn ()
     fn speak(name, "whispers") -> name ++ " whispers"
@@ -67,6 +67,6 @@ suite("Functions", [
       end
       "not positive"
     end
-    return (f(1) == "positive") and (f(-1) == "not positive")
+    return f(1) == "positive" and f(-1) == "not positive"
   end)
 ])

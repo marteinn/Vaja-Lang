@@ -224,6 +224,19 @@ Function pattern matching and `case` use the same equality.
 | `<<`      | Functional compositon R -> L   |                                 |
 | `>>`      | Functional compositon L -> R   |                                 |
 
+Operators bind from loosest to tightest:
+
+1. `or`
+2. `and`
+3. `==`, `!=`
+4. `<`, `>`, `<=`, `>=`
+5. `+`, `-`, `|>`, `<|`
+6. `*`, `/`, `%`, `**`, `++`
+7. prefix `-` and `not`
+8. calls, then indexing, `<<` and `>>`
+
+So `2 + 3 * 4 == 14 and not false` reads as `((2 + (3 * 4)) == 14) and (not false)`.
+
 
 
 

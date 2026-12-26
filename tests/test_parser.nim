@@ -82,6 +82,16 @@ suite "parser tests":
     var
       tests: ExpectedTokens = @[
         ("true and not false", "(true and (not false))"),
+        ("1 + 2 == 3", "((1 + 2) == 3)"),
+        ("2 * 3 > 5", "((2 * 3) > 5)"),
+        ("a == b and c == d", "((a == b) and (c == d))"),
+        ("a < b or c >= d", "((a < b) or (c >= d))"),
+        ("a or b and c", "(a or (b and c))"),
+        ("a and b or c", "((a and b) or c)"),
+        ("1 < 2 == true", "((1 < 2) == true)"),
+        ("\"a\" ++ \"b\" == \"ab\"", "((a ++ b) == ab)"),
+        ("not a == b", "((not a) == b)"),
+        ("x |> f() == 3", "(x |> f() == 3)"),
       ]
     for testPair in tests:
       var program: Node = parseSource(testPair[0])

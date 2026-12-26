@@ -45,11 +45,15 @@ type
     peekToken: Token
   Precedence* = enum
     LOWEST = 0
-    SUM = 4
-    PRODUCT = 5
-    PREFIX = 6
-    CALL = 7
-    INDEX = 8
+    LOGICAL_OR = 1
+    LOGICAL_AND = 2
+    EQUALS = 3
+    LESSGREATER = 4
+    SUM = 5
+    PRODUCT = 6
+    PREFIX = 7
+    CALL = 8
+    INDEX = 9
 var
   precedences: Table[TokenType, Precedence] = {
     TokenType.PLUS: Precedence.SUM,
@@ -60,14 +64,14 @@ var
     TokenType.EXPONENT: Precedence.PRODUCT,
     TokenType.AMP: Precedence.PRODUCT,
     TokenType.PLUSPLUS: Precedence.PRODUCT,
-    TokenType.AND: Precedence.PRODUCT,
-    TokenType.OR: Precedence.PRODUCT,
-    TokenType.EQ: Precedence.PRODUCT,
-    TokenType.NOT_EQ: Precedence.PRODUCT,
-    TokenType.GT: Precedence.PRODUCT,
-    TokenType.GTE: Precedence.PRODUCT,
-    TokenType.LT: Precedence.PRODUCT,
-    TokenType.LTE: Precedence.PRODUCT,
+    TokenType.AND: Precedence.LOGICAL_AND,
+    TokenType.OR: Precedence.LOGICAL_OR,
+    TokenType.EQ: Precedence.EQUALS,
+    TokenType.NOT_EQ: Precedence.EQUALS,
+    TokenType.GT: Precedence.LESSGREATER,
+    TokenType.GTE: Precedence.LESSGREATER,
+    TokenType.LT: Precedence.LESSGREATER,
+    TokenType.LTE: Precedence.LESSGREATER,
     TokenType.LPAREN: Precedence.CALL,
     TokenType.PIPERARROW: Precedence.SUM,
     TokenType.PIPELARROW: Precedence.SUM,
