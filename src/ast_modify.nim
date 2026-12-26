@@ -57,6 +57,10 @@ proc modify*(
         let newValue = modify(val, modifier, env)
         newHashMapElements[newKey] = newValue
       node.hashMapElements = newHashMapElements
+    of NTCallExpression:
+      node.callFunction = modify(node.callFunction, modifier, env)
+      for index, argument in node.callArguments:
+        node.callArguments[index] = modify(argument, modifier, env)
     of NTPipeLR:
       node.pipeLRLeft = modify(node.pipeLRLeft, modifier, env)
       node.pipeLRRight = modify(node.pipeLRRight, modifier, env)

@@ -678,6 +678,8 @@ quote(unquote(releaseYear))""", "1977"),
         ("""
 let quoteInfixExp = quote(4 + 4)
 quote(unquote(4 + 4) + unquote(quoteInfixExp))""", "(8 + (4 + 4))"),
+        ("""quote(f(unquote(1 + 2)))""", "f(3)"),
+        ("""quote(f(g(unquote(1 + 2)), unquote(4)))""", "f(g(3), 4)"),
       ]
 
     for testPair in tests:

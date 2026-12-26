@@ -11,9 +11,12 @@ let reverse = macro (a, b)
 end
 
 let usesUnless = fn () -> unless(1 > 2, "expanded", "not expanded")
-let usesReverse = fn () -> reverse(2, 10)
 
 UnitTest.suite("Macros", [
-  UnitTest.test("named macro", fn () -> usesUnless() == "expanded"),
-  UnitTest.test("anonymous macro", fn () -> usesReverse() == 8)
+  UnitTest.test("named macro", fn () -> unless(1 > 2, true, false)),
+  UnitTest.test("anonymous macro", fn () -> reverse(2, 10) == 8),
+  UnitTest.test("macro in a function stored with let", fn () -> usesUnless() == "expanded"),
+  UnitTest.test("macro in call arguments", fn () -> identity(unless(1 > 2, "yes", "no")) == "yes"),
+  UnitTest.test("macro in a pipe", fn () -> (reverse(1, 4) |> identity) == 3),
+  UnitTest.test("nested macros", fn () -> unless(1 > 2, unless(true, "inner no", "inner yes"), "outer no") == "inner yes")
 ])
