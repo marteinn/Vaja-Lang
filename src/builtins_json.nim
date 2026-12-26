@@ -78,10 +78,11 @@ proc jsonFromJSON(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
   requireArgOfType(arguments, 0, ObjType.OTString)
 
-  let
-    rawJSON: string = arguments[0].strValue
-    jsonNode: JsonNode = parseJson(rawJSON)
-  return jsonNodeToObj(jsonNode)
+  let rawJSON: string = arguments[0].strValue
+  try:
+    return jsonNodeToObj(parseJson(rawJSON))
+  except JsonParsingError as e:
+    return newError(errorMsg="Invalid JSON, " & e.msg)
 
 let functions*: OrderedTable[string, Obj] = {
   "toJSON": newBuiltin(builtinFn=jsonToJSON),

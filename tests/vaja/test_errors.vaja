@@ -20,7 +20,7 @@ suite("Errors", [
     assertError(fn ()
       let [a, b] = [1]
       "kept going"
-    end, "Key 1 not found")
+    end, "Index 1 out of range")
   end),
   test("let with an ignored name still evaluates its value", fn ()
     assertError(fn ()
@@ -62,7 +62,23 @@ suite("Errors", [
   end),
   test("no matching case clause", fn () -> assertError(fn () -> case (2) of 1 -> 2 end, "No clause matching")),
   test("missing hashmap key", fn () -> assertError(fn () -> {"b": 1}.name, "Key name not found")),
-  test("missing array index", fn () -> assertError(fn () -> [1, 2][5], "Key 5 not found")),
+  test("missing array index", fn () -> assertError(fn () -> [1, 2][5], "Index 5 out of range")),
+  test("negative array index", fn () -> assertError(fn () -> [1, 2][-1], "Index -1 out of range")),
+  test("Array.head of an empty array", fn () -> assertError(fn () -> Array.head([]), "Array is empty")),
+  test("Array.last of an empty array", fn () -> assertError(fn () -> Array.last([]), "Array is empty")),
+  test("Array.deleteAt out of range", fn () -> assertError(fn () -> Array.deleteAt(5, [1]), "Index 5 out of range")),
+  test("Array.deleteAt negative index", fn () -> assertError(fn () -> Array.deleteAt(-1, [1]), "Index -1 out of range")),
+  test("Array.replaceAt out of range", fn () -> assertError(fn () -> Array.replaceAt(5, 0, [1]), "Index 5 out of range")),
+  test("IO.readFile on a missing file", fn () -> assertError(fn () -> IO.readFile("missing.txt"), "Cannot read file missing.txt")),
+  test("IO.writeFile to a missing directory", fn () -> assertError(fn () -> IO.writeFile("x", "missing/dir/file.tmp"), "Cannot write file missing/dir/file.tmp")),
+  test("Http.call without a handler", fn ()
+    assertError(fn () -> Http.createServer() |> Http.call("/", "get", "", []), "Http server has no handler, add one with Http.addHandler")
+  end),
+  test("Http.call on something that is not a server", fn () -> assertError(fn () -> Http.call("/", "get", "", [], 1), "Argument 4 was OTInteger, want OTNativeObject")),
+  test("Http.call with malformed headers", fn ()
+    let server = Http.createServer() |> Http.addHandler(fn (req) -> {})
+    return assertError(fn () -> server |> Http.call("/", "get", "", [1]), "Headers must be [name, value] pairs of strings")
+  end),
   test("errors propagate through expressions", fn () -> assertError(fn () -> [1, missing] == [1], "Name missing is not defined")),
   test("ignored names cannot be read", fn ()
     fn greet(_name) -> _name

@@ -19,10 +19,11 @@ proc ioReadFile(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
   requireArgOfType(arguments, 0, ObjType.OTString)
 
-  let
-    pathObj: Obj = arguments[0]
-    fileContent: string = readFile(pathObj.strValue)
-  return newStr(fileContent)
+  let pathObj: Obj = arguments[0]
+  try:
+    return newStr(readFile(pathObj.strValue))
+  except IOError:
+    return newError(errorMsg="Cannot read file " & pathObj.strValue)
 
 proc ioWriteFile(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   curryIfMissingArgs(arguments, 2, ioWriteFile)
@@ -32,7 +33,10 @@ proc ioWriteFile(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   let
     content: Obj = arguments[0]
     pathObj: Obj = arguments[1]
-  writeFile(pathObj.strValue, content.strValue)
+  try:
+    writeFile(pathObj.strValue, content.strValue)
+  except IOError:
+    return newError(errorMsg="Cannot write file " & pathObj.strValue)
   return OBJ_TRUE
 
 let functions*: OrderedTable[string, Obj] = {

@@ -204,7 +204,25 @@ proc reqToHandlerArgs(req: Request): seq[Obj] =
     reqHashMap = newHashMap(hashMapElements=reqHashMapElements)
   return @[reqHashMap]
 
+proc isHeaderPair(header: Obj): bool =
+  header.objType == ObjType.OTArray and
+    len(header.arrayElements) == 2 and
+    header.arrayElements[0].objType == ObjType.OTString and
+    header.arrayElements[1].objType == ObjType.OTString
+
 proc httpCall(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  requireNumArgs(arguments, 5)
+  requireArgOfType(arguments, 0, ObjType.OTString)
+  requireArgOfType(arguments, 1, ObjType.OTString)
+  requireArgOfType(arguments, 2, ObjType.OTString)
+  requireArgOfType(arguments, 3, ObjType.OTArray)
+  requireArgOfType(arguments, 4, ObjType.OTNativeObject)
+
+  if not all(arguments[3].arrayElements, isHeaderPair):
+    return newError(errorMsg="Headers must be [name, value] pairs of strings")
+  if cast[HttpServer](arguments[4].nativeValue).handler == nil:
+    return newError(errorMsg="Http server has no handler, add one with Http.addHandler")
+
   let
     url = arguments[0].strValue
     callMethod = arguments[1].strValue

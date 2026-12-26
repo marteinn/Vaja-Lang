@@ -136,6 +136,14 @@ proc stringAppend(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
     string2: Obj = arguments[1]
   return newStr(string1.strValue & string2.strValue)
 
+proc clampedSlice(source: string, fromIndex: int, toIndex: int): string =
+  let
+    first: int = clamp(fromIndex, 0, len(source))
+    last: int = clamp(toIndex, 0, len(source))
+  if first >= last:
+    return ""
+  return source[first ..< last]
+
 proc stringSlice(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   curryIfMissingArgs(arguments, 3, stringSlice)
   requireArgOfType(arguments, 0, ObjType.OTInteger)
@@ -146,8 +154,7 @@ proc stringSlice(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
     fromIndex: Obj = arguments[0]
     toIndex: Obj = arguments[1]
     source: Obj = arguments[2]
-    slice = source.strValue[fromIndex.intValue .. (toIndex.intValue-1)]
-  return newStr(slice)
+  return newStr(clampedSlice(source.strValue, fromIndex.intValue, toIndex.intValue))
 
 proc stringToUpper(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
@@ -184,8 +191,7 @@ proc stringLeft(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   let
     length: int = arguments[0].intValue
     source: Obj = arguments[1]
-    slice = source.strValue[0 .. length-1]
-  return newStr(slice)
+  return newStr(clampedSlice(source.strValue, 0, length))
 
 proc stringRight(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 2)
@@ -196,8 +202,7 @@ proc stringRight(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
     length: int = arguments[0].intValue
     source: Obj = arguments[1]
     strLength: int = len(source.strValue)
-    slice = source.strValue[(strLength-length) .. strLength-1]
-  return newStr(slice)
+  return newStr(clampedSlice(source.strValue, strLength - max(length, 0), strLength))
 
 proc stringContains(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 2)

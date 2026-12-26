@@ -25,10 +25,11 @@ proc base64Decode(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
   requireArgOfType(arguments, 0, ObjType.OTString)
 
-  let
-    pathObj: Obj = arguments[0]
-    fileContent: string = decode(pathObj.strValue)
-  return newStr(fileContent)
+  let encoded: Obj = arguments[0]
+  try:
+    return newStr(decode(encoded.strValue))
+  except ValueError as e:
+    return newError(errorMsg="Invalid base64, " & e.msg)
 
 let functions*: OrderedTable[string, Obj] = {
   "encode": newBuiltin(builtinFn=base64Encode),

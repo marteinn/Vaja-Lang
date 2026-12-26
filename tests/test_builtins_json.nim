@@ -1,5 +1,6 @@
 import os
 import unittest
+from strutils import startsWith
 from lexer import newLexer, Lexer
 from parser import Parser, newParser, parseProgram
 from ast import Node, NodeType, toCode
@@ -53,3 +54,9 @@ suite "builtins json tests":
     for testPair in tests:
       var evaluated: Obj = evalSource(testPair[0])
       check evaluated.inspect() == testPair[1]
+
+  test "JSON.fromJSON with invalid JSON":
+    for source in @["JSON.fromJSON(\"{bad\")", "JSON.fromJSON(\"\")"]:
+      let evaluated: Obj = evalSource(source)
+      check evaluated.objType == ObjType.OTError
+      check evaluated.errorMsg.startsWith("Invalid JSON, ")

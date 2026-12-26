@@ -1,5 +1,6 @@
 import os
 import unittest
+from strutils import startsWith
 from lexer import newLexer, Lexer
 from parser import Parser, newParser, parseProgram
 from ast import Node, NodeType, toCode
@@ -38,3 +39,9 @@ suite "builtins regex tests":
     for testPair in tests:
       var evaluated: Obj = evalSource(testPair[0])
       check evaluated.inspect() == testPair[1]
+
+  test "Base64.decode with invalid input":
+    for source in @["Base64.decode(\"!!!\")"]:
+      let evaluated: Obj = evalSource(source)
+      check evaluated.objType == ObjType.OTError
+      check evaluated.errorMsg.startsWith("Invalid base64, ")

@@ -8,6 +8,7 @@ from obj import
   newBuiltinModule,
   newInteger,
   newArray,
+  newError,
   Env,
   newEnv,
   inspect,
@@ -15,6 +16,12 @@ from obj import
   OBJ_TRUE,
   OBJ_FALSE
 import test_utils
+
+proc inRange(index: int, arr: Obj): bool =
+  index >= 0 and index < len(arr.arrayElements)
+
+proc outOfRange(index: int): Obj =
+  newError(errorMsg="Index " & $index & " out of range")
 
 proc arrayLen(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
@@ -28,6 +35,8 @@ proc arrayHead(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireArgOfType(arguments, 0, ObjType.OTArray)
 
   let obj: Obj = arguments[0]
+  if len(obj.arrayElements) == 0:
+    return newError(errorMsg="Array is empty")
   return obj.arrayElements[0]
 
 proc arrayLast(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
@@ -35,6 +44,8 @@ proc arrayLast(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireArgOfType(arguments, 0, ObjType.OTArray)
 
   let obj: Obj = arguments[0]
+  if len(obj.arrayElements) == 0:
+    return newError(errorMsg="Array is empty")
   return obj.arrayElements[high(obj.arrayElements)]
 
 proc arrayMap(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
@@ -106,8 +117,10 @@ proc arrayDeleteAt(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   let
     index: Obj = arguments[0]
     arr: Obj = arguments[1]
+  if not inRange(index.intValue, arr):
+    return outOfRange(index.intValue)
   var arrayElements: seq[Obj] = arr.arrayElements
-  arrayElements.delete(index.intValue, index.intValue)
+  arrayElements.delete(index.intValue)
   return newArray(arrayElements=arrayElements)
 
 proc arrayAppend(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
@@ -130,6 +143,8 @@ proc arrayReplaceAt(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
     index: Obj = arguments[0]
     obj: Obj = arguments[1]
     arr: Obj = arguments[2]
+  if not inRange(index.intValue, arr):
+    return outOfRange(index.intValue)
   var arrayElements: seq[Obj] = arr.arrayElements
   arrayElements[index.intValue] = obj
   return newArray(arrayElements=arrayElements)
@@ -140,8 +155,9 @@ proc arrayTail(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
 
   let
     arr: Obj = arguments[0]
-    arrayElements = arr.arrayElements[1..high(arr.arrayElements)]
-  return newArray(arrayElements=arrayElements)
+  if len(arr.arrayElements) == 0:
+    return newArray(arrayElements= @[])
+  return newArray(arrayElements=arr.arrayElements[1..high(arr.arrayElements)])
 
 proc arrayContains(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   curryIfMissingArgs(arguments, 2, arrayContains)

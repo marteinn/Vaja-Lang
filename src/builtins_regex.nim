@@ -23,7 +23,11 @@ proc regexFromString(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
   requireArgOfType(arguments, 0, ObjType.OTString)
 
-  newRegex(re(arguments[0].strvalue))
+  let pattern: string = arguments[0].strValue
+  try:
+    return newRegex(re(pattern))
+  except SyntaxError as e:
+    return newError(errorMsg="Invalid regex " & pattern & ", " & e.msg)
 
 proc regexContains(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   curryIfMissingArgs(arguments, 2, regexContains)

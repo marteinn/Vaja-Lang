@@ -362,6 +362,8 @@ The run exits with 1 if a test fails or crashes, or if a file cannot be read, do
 | `tail: array`                                                                |
 | `contains: id, array`                                                        |
 
+`head` and `last` return the error `Array is empty` for an empty array, `tail` returns `[]`. `deleteAt`, `replaceAt` and indexing (`arr[5]`) return the error `Index 5 out of range` for an index outside the array, negative indexes included.
+
 
 ### String module
 
@@ -381,6 +383,8 @@ The run exits with 1 if a test fails or crashes, or if a file cannot be read, do
 | `left: int, string`                                                          |
 | `right: int, string`                                                         |
 | `contains: string, string`                                                   |
+
+`slice`, `left` and `right` are clamped to the string, so `String.left(10, "abc")` is `"abc"`. Negative numbers count as 0.
 
 
 ### HashMap module
@@ -416,6 +420,8 @@ The run exits with 1 if a test fails or crashes, or if a file cannot be read, do
 | `readFile: path`                                                             |
 | `writeFile: string, string`                                                  |
 
+A file that cannot be read or written returns an error such as `Cannot read file missing.txt`.
+
 ### Regexp
 
 | Signature                                                                    |
@@ -424,12 +430,16 @@ The run exits with 1 if a test fails or crashes, or if a file cannot be read, do
 | `contains: Regex, string`                                                    |
 | `find: Regex, string`                                                        |
 
+An invalid pattern returns an error starting with `Invalid regex`.
+
 ### JSON
 
 | Signature                                                                    |
 | ---------------------------------------------------------------------------- |
 | `toJSON: id`                                                                 |
 | `fromJSON: string`                                                           |
+
+Invalid JSON returns an error starting with `Invalid JSON`.
 
 ### Base64
 

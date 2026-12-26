@@ -419,10 +419,9 @@ proc evalIndexOp(left: Obj, index: Obj): Obj =
       return newError(errorMsg="Key " & index.strValue & " not found")
 
   if left.objType == ObjType.OTArray and index.objType == ObjType.OTInteger:
-    try:
-      return left.arrayElements[index.intValue]
-    except:
-      return newError(errorMsg="Key " & $index.intValue & " not found")
+    if index.intValue < 0 or index.intValue >= len(left.arrayElements):
+      return newError(errorMsg="Index " & $index.intValue & " out of range")
+    return left.arrayElements[index.intValue]
 
   if left.objType == ObjType.OTBuiltinModule:
     try:

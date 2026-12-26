@@ -1,5 +1,6 @@
 import os
 import unittest
+from strutils import startsWith
 from lexer import newLexer, Lexer
 from parser import Parser, newParser, parseProgram
 from ast import Node, NodeType, toCode
@@ -58,3 +59,9 @@ Regex.find(regex, "HELLO")""", "[]"),
     for testPair in tests:
       var evaluated: Obj = evalSource(testPair[0])
       check evaluated.inspect() == testPair[1]
+
+  test "Regex.fromString with an invalid pattern":
+    for source in @["Regex.fromString(\"(\")"]:
+      let evaluated: Obj = evalSource(source)
+      check evaluated.objType == ObjType.OTError
+      check evaluated.errorMsg.startsWith("Invalid regex (, ")

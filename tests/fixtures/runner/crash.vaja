@@ -1,4 +1,4 @@
 UnitTest.suite("Crash", [
-  UnitTest.test("crashes the interpreter", fn () -> Array.head([])),
+  UnitTest.test("crashes the interpreter", fn () -> crash()),
   UnitTest.test("still runs", fn () -> true)
 ])

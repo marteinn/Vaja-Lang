@@ -1,7 +1,10 @@
 import os
 import unittest
+import tables
 from sequtils import mapIt
 from strutils import startsWith
+from obj import Obj, ApplyFunction, newBuiltin
+from builtins import globals
 from test_runner import
   TestReport,
   TestOutcome,
@@ -13,6 +16,11 @@ from test_runner import
 let
   fixtureDir: string = currentSourcePath().parentDir() / "fixtures" / "runner"
   discoveryDir: string = currentSourcePath().parentDir() / "fixtures" / "discovery"
+
+proc crashingBuiltin(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  raise newException(IndexDefect, "deliberate crash")
+
+globals["crash"] = newBuiltin(builtinFn=crashingBuiltin)
 
 proc run(names: varargs[string]): TestReport =
   var files: seq[string] = @[]
@@ -75,6 +83,7 @@ suite "test runner tests":
     let report = run("crash")
     let tests = report.suites[0].tests
     check tests.mapIt(it.outcome) == @[TOCrash, TOPass]
+    check tests[0].message == "deliberate crash"
     check report.numFailures == 1
 
   test "failures in one file do not stop other files":

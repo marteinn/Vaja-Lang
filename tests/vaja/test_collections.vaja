@@ -23,6 +23,7 @@ suite("Collections", [
   test("arrays compare by value", fn () -> UnitTest.assertEqual([2, 4, 6, 8], Array.map(fn (x) -> x * 2, numbers))),
   test("hashmaps compare by value", fn () -> {"black": "000000", "red": "FF0000"} == colors),
   test("Array.tail", fn () -> UnitTest.assertEqual([2, 3, 4], Array.tail(numbers))),
+  test("Array.tail of an empty array", fn () -> UnitTest.assertEqual([], Array.tail([]))),
   test("Array.append", fn () -> UnitTest.assertEqual([1, 2, 3, 4], Array.append([1, 2], [3, 4]))),
   test("Array.deleteAt", fn () -> UnitTest.assertEqual([2, 3, 4], Array.deleteAt(0, numbers))),
   test("Array.replaceAt", fn () -> UnitTest.assertEqual([1, 55, 3, 4], Array.replaceAt(1, 55, numbers))),
