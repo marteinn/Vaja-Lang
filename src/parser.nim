@@ -124,6 +124,10 @@ proc parseBoolean(parser: var Parser): Node =
 proc parseNil(parser: var Parser): Node =
   return newNil(token=parser.curToken)
 
+proc parseStringError(parser: var Parser): Node =
+  parser.errors.add(parser.curToken.literal)
+  return nil
+
 proc parseStringLiteral(parser: var Parser): Node =
   var
     literal: string = parser.curToken.literal
@@ -443,6 +447,7 @@ proc getPrefixFn(tokenType: TokenType): PrefixFunction =
     of TRUE: parseBoolean
     of FALSE: parseBoolean
     of STRING: parseStringLiteral
+    of STRING_ERROR: parseStringError
     of LPAREN: parseGroupedExpression
     of FUNCTION: parseFunctionLiteral
     of MACRO: parseMacroLiteral

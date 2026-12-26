@@ -121,7 +121,7 @@ proc evalInfixIntegerExpression(operator: string, left: Obj, right: Obj): Obj =
     of "/":
       return newFloat(left.intValue / right.intValue)
     of "%":
-      return newInteger(left.intValue mod right.intValue)
+      return newInteger(floorMod(left.intValue, right.intValue))
     of "**":
       if right.intValue < 0:
         return newFloat(pow(float(left.intValue), float(right.intValue)))
@@ -155,7 +155,7 @@ proc evalInfixFloatExpression(operator: string, left: Obj, right: Obj): Obj =
     of "/":
       return newFloat(leftValue / rightValue)
     of "%":
-      return newFloat(leftValue mod rightValue)
+      return newFloat(floorMod(leftValue, rightValue))
     of "**":
       return newFloat(pow(leftValue, rightValue))
     of ">":

@@ -4,6 +4,9 @@ let test = UnitTest.test
 suite("Strings", [
   test("concatenation", fn () -> "hello " ++ "world" == "hello world"),
   test("escaped quotes", fn () -> String.len("a\"b") == 3),
+  test("newline and tab escapes", fn () -> String.len("a\nb\tc") == 5 and String.split("\n", "a\nb") == ["a", "b"]),
+  test("escaped backslash", fn () -> String.len("a\\b") == 3 and String.toArray("\\") == ["\\"]),
+  test("String.trim strips newlines and tabs", fn () -> String.trim("\t hi \n") == "hi"),
   test("String.len", fn () -> String.len("my string") == 9),
   test("String.toUpper and String.toLower", fn () -> String.toUpper("hi") == "HI" and String.toLower("HI") == "hi"),
   test("String.join", fn () -> String.join(",", ["a", "b"]) == "a,b"),

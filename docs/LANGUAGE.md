@@ -33,7 +33,16 @@ nil
 
 ### Strings
 
-Strings are enclosed in `"double quotes"` and can be escaped by appending a \ before quote, `"like \" this"`.
+Strings are enclosed in `"double quotes"`. These escapes are supported:
+
+| Escape | Character    |
+| ------ | ------------ |
+| `\"`   | double quote |
+| `\\`   | backslash    |
+| `\n`   | newline      |
+| `\t`   | tab          |
+
+Any other escape, such as `"\q"`, is a parse error, as is a string without a closing quote. Write `"\\d"` to get a backslash followed by `d`, for example in a regex.
 
 ### Booleans
 
@@ -240,6 +249,8 @@ Function pattern matching and `case` use the same equality.
 `/` always returns a float, `5 / 2` is `2.5`. `**` returns a float for a negative exponent, `2 ** -1` is `0.5`. `/`, `%` and `**` work on integers and floats.
 
 Dividing or taking the modulo by zero returns the error `Division by zero`, for integers and floats alike.
+
+`%` is floored modulo, so the result has the sign of the right side, like in Python and Lua: `-7 % 3` is `2` and `7 % -3` is `-2`.
 
 Operators bind from loosest to tightest:
 

@@ -176,6 +176,40 @@ false
     check(nextToken.tokenType == TokenType.STRING)
     check(nextToken.literal == "my string")
 
+  test "string escapes":
+    var
+      tests: seq[(string, string)] = @[
+        ("\"a\\nb\"", "a\nb"),
+        ("\"a\\tb\"", "a\tb"),
+        ("\"a\\\\b\"", "a\\b"),
+        ("\"a\\\"b\"", "a\"b"),
+        ("\"\\\"\"", "\""),
+        ("\"\"", ""),
+      ]
+    for testPair in tests:
+      var lexer: Lexer = newLexer(testPair[0])
+      let token: Token = lexer.nextToken()
+      check(token.tokenType == TokenType.STRING)
+      check(token.literal == testPair[1])
+
+  test "string errors":
+    var
+      tests: seq[(string, string)] = @[
+        ("\"a\\qb\"", "Unknown escape \\q in string"),
+        ("\"abc", "Unterminated string"),
+        ("\"abc\\", "Unterminated string"),
+      ]
+    for testPair in tests:
+      var lexer: Lexer = newLexer(testPair[0])
+      let token: Token = lexer.nextToken()
+      check(token.tokenType == TokenType.STRING_ERROR)
+      check(token.literal == testPair[1])
+
+  test "lexing continues after a string with an unknown escape":
+    var lexer: Lexer = newLexer("\"a\\qb\" 1")
+    check(lexer.nextToken().tokenType == TokenType.STRING_ERROR)
+    check(lexer.nextToken().tokenType == TokenType.INT)
+
   test "regular function construction":
     var
       source: string = "fn hello(a, b) let a = 1 end"

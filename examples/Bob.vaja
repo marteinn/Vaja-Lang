@@ -7,7 +7,7 @@ let newJSONResponse = fn (conn)
 end
 
 fn newPath(path)
-  "^" ++ path ++ "$" |> String.split("/") |> String.join("\/") |> Regex.fromString()
+  "^" ++ path ++ "$" |> String.split("/") |> String.join("\\/") |> Regex.fromString()
 end
 
 fn newRedirect(status, url) -> {

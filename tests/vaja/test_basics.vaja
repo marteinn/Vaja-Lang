@@ -5,6 +5,8 @@ suite("Basics", [
   test("integer arithmetic", fn () -> 2 + 3 * 4 == 14),
   test("grouped expressions", fn () -> (2 + 3) * 4 == 20),
   test("modulo", fn () -> 7 % 3 == 1),
+  test("modulo takes the sign of the right side", fn () -> -7 % 3 == 2 and 7 % -3 == -2 and -7 % -3 == -1),
+  test("float modulo takes the sign of the right side", fn () -> -7.5 % 2 == 0.5 and 7.5 % -2 == -0.5),
   test("exponent", fn () -> 2 ** 3 == 8),
   test("negative exponent gives a float", fn () -> UnitTest.assertEqual(0.5, 2 ** -1) and type(2 ** -1) == "float"),
   test("float exponent", fn () -> 4 ** 0.5 == 2 and 2.0 ** 3 == 8),

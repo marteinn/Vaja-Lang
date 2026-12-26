@@ -432,6 +432,10 @@ b: 2,
       check parseErrors(testPair[0]) == newSeq[string]()
       check parseSource(testPair[0]).statements[0].toCode() == testPair[1]
 
+  test "string errors are parse errors":
+    check parseErrors("\"a\\qb\"") == @["Unknown escape \\q in string"]
+    check parseErrors("let a = \"abc") == @["Unterminated string"]
+
   test "missing or doubled commas are parse errors":
     for source in @["[1 2]", "{a: 1 b: 2}", "f(1 2)", "[1,, 2]", "{a: 1,, b: 2}", "f(1,, 2)"]:
       check len(parseErrors(source)) > 0

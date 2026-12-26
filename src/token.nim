@@ -4,6 +4,7 @@ type
     INT,
     FLOAT,
     STRING,
+    STRING_ERROR,
     TRUE,
     FALSE,
     NIL,

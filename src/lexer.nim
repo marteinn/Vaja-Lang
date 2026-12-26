@@ -59,31 +59,29 @@ proc readComment(lexer: var Lexer): string =
     lexer.readCharacter()
   return lexer.source[startPos ..< lexer.pos]
 
-proc readString(lexer: var Lexer): string =
-  lexer.readCharacter()
-
-  if lexer.ch == '"':
-    return ""
-
-  if lexer.ch == '\\' and lexer.peekAhead(0) == '"':
-    lexer.readCharacter()
-
-  var stringOut: string = $lexer.ch
-
+proc readString(lexer: var Lexer): tuple[value: string, error: string] =
   while true:
     lexer.readCharacter()
+    if lexer.eof:
+      return (result.value, "Unterminated string")
+    if lexer.ch == '"':
+      return result
 
-    if lexer.ch == '\\' and lexer.peekAhead(0) == '"':
-      lexer.readCharacter()
-      stringOut = stringOut & lexer.ch
+    if lexer.ch != '\\':
+      result.value.add(lexer.ch)
       continue
 
-    if lexer.ch == '"' or lexer.eof:
-      break
-
-    stringOut = stringOut & lexer.ch
-
-  return stringOut
+    lexer.readCharacter()
+    if lexer.eof:
+      return (result.value, "Unterminated string")
+    case lexer.ch:
+      of 'n': result.value.add('\n')
+      of 't': result.value.add('\t')
+      of '\\': result.value.add('\\')
+      of '"': result.value.add('"')
+      else:
+        if result.error == "":
+          result.error = "Unknown escape \\" & lexer.ch & " in string"
 
 proc nextToken*(lexer: var Lexer): Token =
   if lexer.eof:
@@ -193,8 +191,11 @@ proc nextToken*(lexer: var Lexer): Token =
     of '/':
       tok = newToken(tokenType=TokenType.SLASH, literal=($ch))
     of '"':
-      var stringValue = lexer.readString()
-      tok = newToken(tokenType=TokenType.STRING, literal=stringValue)
+      let (stringValue, stringError) = lexer.readString()
+      if stringError != "":
+        tok = newToken(tokenType=TokenType.STRING_ERROR, literal=stringError)
+      else:
+        tok = newToken(tokenType=TokenType.STRING, literal=stringValue)
     of '#':
       let comment: string = lexer.readComment()
       tok = newToken(tokenType=TokenType.COMMENT, literal=comment)
