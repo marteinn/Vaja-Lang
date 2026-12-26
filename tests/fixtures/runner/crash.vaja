@@ -1,0 +1,6 @@
+let double = fn (x) -> x * 2
+
+UnitTest.suite("Crash", [
+  UnitTest.test("crashes the interpreter", fn () -> 3 |> double),
+  UnitTest.test("still runs", fn () -> true)
+])

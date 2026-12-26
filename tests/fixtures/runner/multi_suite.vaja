@@ -1,0 +1,4 @@
+[
+  UnitTest.suite("First", [UnitTest.test("a", fn () -> true)]),
+  UnitTest.suite("Second", [UnitTest.test("b", fn () -> true), UnitTest.test("c", fn () -> true)])
+]

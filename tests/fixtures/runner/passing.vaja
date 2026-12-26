@@ -1,0 +1,7 @@
+UnitTest.suite("Passing", [
+  UnitTest.setup(fn ()
+    return {"value": 1}
+  end),
+  UnitTest.test("uses state", fn (state) -> state.value == 1),
+  UnitTest.test("true", fn () -> true)
+])

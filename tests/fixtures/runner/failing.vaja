@@ -1,0 +1,6 @@
+UnitTest.suite("Failing", [
+  UnitTest.test("false", fn () -> false),
+  UnitTest.test("error", fn () -> UnitTest.assertEqual(1, 2)),
+  UnitTest.test("not a bool", fn () -> 42),
+  UnitTest.test("passes", fn () -> true)
+])

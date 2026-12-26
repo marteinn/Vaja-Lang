@@ -1,0 +1,5 @@
+UnitTest.suite("Failing setup", [
+  UnitTest.setup(fn () -> missing),
+  UnitTest.test("first", fn () -> true),
+  UnitTest.test("second", fn () -> true)
+])
