@@ -1,5 +1,6 @@
 import os
 import osproc
+import net
 import unittest
 from strutils import contains, count, split
 
@@ -63,3 +64,14 @@ suite "cli tests":
     let res = runFile("runtime_error.vaja")
     check res.exitCode == 1
     check res.output.contains("Name missing is not defined")
+
+  test "Http.listen on a port that is taken returns an error":
+    let socket = newSocket()
+    socket.setSockOpt(OptReuseAddr, true)
+    socket.bindAddr(Port(18765))
+    socket.listen()
+    let res = runFile("listen_taken_port.vaja")
+    socket.close()
+    check res.exitCode == 1
+    check res.output.contains("Cannot listen on port 18765, ")
+    check not res.output.contains("OSError")

@@ -270,11 +270,14 @@ proc httpListen(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   let
     port: Obj = arguments[0]
     server: Obj = arguments[1]
-  assert(server.nativeValue of HttpServer)
+  if port.intValue < 1 or port.intValue > 65535:
+    return newError(errorMsg="Port must be between 1 and 65535, got " & $port.intValue)
   let
     httpServer: HttpServer = cast[HttpServer](server.nativeValue)
     nativeServer = httpServer.instance
     handler: Obj = httpServer.handler
+  if handler == nil:
+    return newError(errorMsg="Http server has no handler, add one with Http.addHandler")
   proc cb(req: Request) {.async.} =
     let
       handlerArgs: seq[Obj] = reqToHandlerArgs(req)
@@ -289,7 +292,10 @@ proc httpListen(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
       await responseHandlerResponse(req, response)
 
   echo "Serving HTTP on 0.0.0.0 port " & $port.intValue & " (http://0.0.0.0:" & $port.intValue & "/)"
-  waitFor nativeServer.serve(Port(port.intValue), cb)
+  try:
+    waitFor nativeServer.serve(Port(port.intValue), cb)
+  except OSError as e:
+    return newError(errorMsg="Cannot listen on port " & $port.intValue & ", " & e.msg)
   return OBJ_NIL
 
 let functions*: OrderedTable[string, Obj] = {

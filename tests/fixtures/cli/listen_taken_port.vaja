@@ -1,0 +1,1 @@
+Http.createServer() |> Http.addHandler(fn (req) -> {"status": 200, "body": "hi"}) |> Http.listen(18765)

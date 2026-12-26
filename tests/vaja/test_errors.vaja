@@ -77,6 +77,17 @@ suite("Errors", [
   test("Http.call without a handler", fn ()
     assertError(fn () -> Http.createServer() |> Http.call("/", "get", "", []), "Http server has no handler, add one with Http.addHandler")
   end),
+  test("Http.listen without a handler", fn ()
+    assertError(fn () -> Http.createServer() |> Http.listen(18080), "Http server has no handler, add one with Http.addHandler")
+  end),
+  test("Http.listen on a port below 1", fn ()
+    let server = Http.createServer() |> Http.addHandler(fn (req) -> {})
+    return assertError(fn () -> server |> Http.listen(0), "Port must be between 1 and 65535, got 0")
+  end),
+  test("Http.listen on a port above 65535", fn ()
+    let server = Http.createServer() |> Http.addHandler(fn (req) -> {})
+    return assertError(fn () -> server |> Http.listen(70000), "Port must be between 1 and 65535, got 70000")
+  end),
   test("Http.call on something that is not a server", fn () -> assertError(fn () -> Http.call("/", "get", "", [], 1), "Argument 4 was OTInteger, want OTNativeObject")),
   test("Http.call with malformed headers", fn ()
     let server = Http.createServer() |> Http.addHandler(fn (req) -> {})

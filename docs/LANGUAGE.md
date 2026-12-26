@@ -416,9 +416,11 @@ The run exits with 1 if a test fails or crashes, or if a file cannot be read, do
 | Signature                                                                    |
 | ---------------------------------------------------------------------------- |
 | `createServer`                                                               |
-| `addRoutes: array[[string, fn]], server`                                     |
-| `listen: port, server`                                                       |
-| `call: string, hashmap, hashmap, server`                                     |
+| `addHandler: fn, server`                                                     |
+| `listen: int, server`                                                        |
+| `call: string, string, string, array[[string, string]], server`              |
+
+`listen` serves on `0.0.0.0` on the given port (1 to 65535) and returns an error if the port is out of range, already taken or the server has no handler. `call` runs the handler for a url, method, body and headers without a network, as used in tests.
 
 ### IO module
 
