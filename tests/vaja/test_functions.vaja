@@ -36,6 +36,9 @@ suite("Functions", [
   test("composition left to right", fn () -> (inc >> double)(3) == 8),
   test("identity and always", fn () -> identity(5) == 5 and always(1)(2) == 1),
   test("pipe right to left", fn () -> (double() <| 3) == 6),
+  test("pipe into a function name", fn () -> (3 |> double |> inc) == 7),
+  test("pipe into a module function", fn () -> UnitTest.assertEqual(["a", "b"], "ab" |> String.toArray)),
+  test("pipe right to left into a function name", fn () -> (double <| 3) == 6),
   test("standard library functions are curried", fn ()
     let doubleAll = Array.map(double)
     return UnitTest.assertEqual([2, 4], doubleAll([1, 2]))

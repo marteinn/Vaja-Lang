@@ -13,6 +13,20 @@ suite("Errors", [
   test("unsupported infix operator", fn () -> assertError(fn () -> "a" + "b", "Unknown infix operator +")),
   test("unsupported prefix operator", fn () -> assertError(fn () -> -true, "Prefix operator \"-\" does not support type OTBoolean")),
   test("too many arguments", fn () -> assertError(fn () -> (fn (x, y) -> x)(1, 2, 3), "Function with arity 2 called with 3 arguments")),
+  test("too few arguments", fn () -> assertError(fn () -> (fn (x, y) -> x)(1), "Function with arity 2 called with 1 arguments")),
+  test("too few arguments to a named function", fn ()
+    fn one(x) -> x
+    return assertError(fn () -> one(), "Function with arity 1 called with 0 arguments")
+  end),
+  test("too many arguments to a named function", fn ()
+    fn one(x) -> x
+    return assertError(fn () -> one(1, 2), "Function with arity 1 called with 2 arguments")
+  end),
+  test("no clause with that arity lists the ones there are", fn ()
+    fn many(x) -> x
+    fn many(x, y) -> y
+    return assertError(fn () -> many(), "Function with arity 1 or 2 called with 0 arguments")
+  end),
   test("no matching function clause", fn ()
     fn greet("tom") -> 1
     return assertError(fn () -> greet("lou"), "Function is undefined")

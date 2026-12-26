@@ -1,7 +1,8 @@
 import math
 import tables
 import sequtils
-from strutils import startsWith
+from strutils import startsWith, join
+import algorithm
 
 from ast import
   Node,
@@ -19,7 +20,7 @@ from ast import
   newArrayLiteral,
   newHashMapLiteral
 from ast_modify import modify
-from token import newEmptyToken, newToken, TokenType
+from token import Token, newEmptyToken, newToken, TokenType
 from obj import
   Obj,
   Env,
@@ -284,12 +285,21 @@ proc unwrapReturnValue*(obj: Obj): Obj =
   return obj
 
 # TODO: Optimize pattern matching signature comparison
+proc arityError(arities: seq[int], numArgs: int): Obj =
+  let names: seq[string] = sorted(arities).map(proc (x: int): string = $x)
+  return newError(
+    errorMsg="Function with arity " & names.join(" or ") &
+      " called with " & $numArgs & " arguments"
+  )
+
 proc getMatchingFunction*(
   fnGroup: Obj, arguments: seq[Obj], env: var Env
 ): Obj =
-  var
-    arity: int = len(arguments)
-    fnList: seq[Obj] = fnGroup.arityGroup[arity]
+  let arity: int = len(arguments)
+  if not fnGroup.arityGroup.hasKey(arity):
+    return arityError(toSeq(fnGroup.arityGroup.keys), arity)
+
+  var fnList: seq[Obj] = fnGroup.arityGroup[arity]
 
   for fn in fnList:
     var
@@ -339,14 +349,19 @@ proc resolveAndApplyFunction*(fn: Obj, arguments: seq[Obj], env: var Env): Obj =
   if isError(resolvedFn):
     return resolvedFn
 
-  if fn.objType == ObjType.OTFunction and len(arguments) > len(fn.functionParams):
-    return newError(
-      errorMsg="Function with arity " & $len(fn.functionParams) &
-        " called with " & $len(arguments) & " arguments"
-    )
+  if fn.objType == ObjType.OTFunction and len(arguments) != len(fn.functionParams):
+    return arityError(@[len(fn.functionParams)], len(arguments))
 
   applyFunction(resolvedFn, arguments, env)
 
+
+proc pipeIntoCall(token: Token, target: Node, value: Node): Node =
+  if target.nodeType == NTCallExpression:
+    var call: Node
+    deepCopy(call, target)
+    call.callArguments.add(value)
+    return call
+  return newCallExpression(token=token, callFunction=target, callArguments= @[value])
 
 proc evalIfExpression(node: Node, env: var Env): Obj =
   var condition: Obj = eval(node.ifCondition, env)
@@ -670,15 +685,9 @@ proc eval*(node: Node, env: var Env): Obj =
       # TODO: Add error check
       newReturn(returnValue=returnValue)
     of NTPipeLR:
-      var pipeLRRight: Node
-      deepCopy(pipeLRRight, node.pipeLRRight)
-      pipeLRRight.callArguments.add(node.pipeLRLeft)
-      eval(pipeLRRight, env)
+      eval(pipeIntoCall(node.token, node.pipeLRRight, node.pipeLRLeft), env)
     of NTPipeRL:
-      var pipeRLLeft: Node
-      deepCopy(pipeRLLeft, node.pipeRLLeft)
-      pipeRLLeft.callArguments.add(node.pipeRLRight)
-      eval(pipeRLLeft, env)
+      eval(pipeIntoCall(node.token, node.pipeRLLeft, node.pipeRLRight), env)
     of NTIfExpression: evalIfExpression(node, env)
     of NTCaseExpression: evalCaseExpression(node, env)
     of NTNil: OBJ_NIL
