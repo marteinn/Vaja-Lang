@@ -336,34 +336,40 @@ proc parseCaseExpression(parser: var Parser): Node =
     token=token, caseCondition=condition, casePatterns=casePatterns
   )
 
-proc parseArrayExpressionList(parser: var Parser): seq[Node] =
-  if parser.peekToken.tokenType == TokenType.RBRACKET:
+proc skipPeekNewlines(parser: var Parser) =
+  while parser.peekToken.tokenType == TokenType.NEWLINE:
+    discard parser.nextParserToken()
+
+proc parseExpressionList(parser: var Parser, closing: TokenType): seq[Node] =
+  parser.skipPeekNewlines()
+  if parser.peekToken.tokenType == closing:
     discard parser.nextParserToken()
     return @[]
 
   discard parser.nextParserToken()
-
   var elements: seq[Node] = @[
     parser.parseExpression(Precedence.LOWEST.int)
   ]
 
   while parser.peekToken.tokenType == TokenType.COMMA:
     discard parser.nextParserToken()
-    discard parser.nextParserToken()
+    parser.skipPeekNewlines()
+    if parser.peekToken.tokenType == closing:
+      break
 
+    discard parser.nextParserToken()
     elements.add(
       parser.parseExpression(Precedence.LOWEST.int)
     )
 
-  # Remove any trailing newline
-  while parser.peekToken.tokenType == TokenType.NEWLINE:
-    discard parser.nextParserToken()
-    continue
-
-  if not parser.expectPeek(TokenType.RBRACKET):
+  parser.skipPeekNewlines()
+  if not parser.expectPeek(closing):
     return @[]
 
   return elements
+
+proc parseArrayExpressionList(parser: var Parser): seq[Node] =
+  return parser.parseExpressionList(TokenType.RBRACKET)
 
 proc parseArrayLiteral(parser: var Parser): Node =
   let token: Token = parser.curToken
@@ -377,11 +383,8 @@ proc parseHashMapLiteral(parser: var Parser): Node =
   let token: Token = parser.curToken
   var elements: OrderedTable[Node, Node] = initOrderedTable[Node, Node]()
 
-  if parser.peekToken.tokenType == TokenType.RBRACE:
-    discard parser.nextParserToken()
-    return newHashMapLiteral(token=token, hashMapElements=elements)
-
-  while parser.curToken.tokenType != TokenType.RBRACE:
+  parser.skipPeekNewlines()
+  while parser.peekToken.tokenType != TokenType.RBRACE:
     discard parser.nextParserToken()
     let key: Node = parser.parseExpression(Precedence.LOWEST.int)
 
@@ -390,15 +393,17 @@ proc parseHashMapLiteral(parser: var Parser): Node =
 
     discard parser.nextParserToken()
     let value: Node = parser.parseExpression(Precedence.LOWEST.int)
-    discard parser.nextParserToken()
-
-    # Remove any trailing newlinw
-    while parser.curToken.tokenType == TokenType.NEWLINE:
-      discard parser.nextParserToken()
-      continue
-
     elements[key] = value
 
+    parser.skipPeekNewlines()
+    if parser.peekToken.tokenType == TokenType.COMMA:
+      discard parser.nextParserToken()
+      parser.skipPeekNewlines()
+    elif parser.peekToken.tokenType != TokenType.RBRACE:
+      discard parser.expectPeek(TokenType.RBRACE)
+      return nil
+
+  discard parser.nextParserToken()
   return newHashMapLiteral(token=token, hashMapElements=elements)
 
 proc parseModule*(parser: var Parser): seq[Node] # Forward declaration
@@ -465,32 +470,7 @@ proc parseInfixExpression(parser: var Parser, left: Node): Node =
   )
 
 proc parseCallArguments(parser: var Parser): seq[Node] =
-  if parser.peekToken.tokenType == TokenType.RPAREN:
-    discard parser.nextParserToken()
-    return @[]
-
-  discard parser.nextParserToken()
-
-  var callArguments: seq[Node] = @[
-    parser.parseExpression(Precedence.LOWEST.int)
-  ]
-
-  while parser.peekToken.tokenType == TokenType.COMMA:
-    discard parser.nextParserToken()
-    discard parser.nextParserToken()
-
-    callArguments.add(
-      parser.parseExpression(Precedence.LOWEST.int)
-    )
-
-  while parser.peekToken.tokenType == TokenType.NEWLINE:
-    discard parser.nextParserToken()
-    continue
-
-  if not parser.expectPeek(TokenType.RPAREN):
-    return @[]
-
-  return callArguments
+  return parser.parseExpressionList(TokenType.RPAREN)
 
 proc parseCallExpression(parser: var Parser, function: Node): Node =
   var

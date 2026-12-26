@@ -49,6 +49,15 @@ let animals = ["bird", "horse", cat"]
 print(animals[0])  # bird
 ```
 
+Arrays, hashmaps and function call arguments accept a trailing comma.
+
+```
+let colors = [
+    "red",
+    "blue",
+]
+```
+
 ### HashMap
 
 ```

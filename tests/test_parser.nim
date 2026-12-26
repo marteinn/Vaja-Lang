@@ -11,6 +11,13 @@ proc parseSource(source: string): Node =
 
   return program
 
+proc parseErrors(source: string): seq[string] =
+  var
+    lexer: Lexer = newLexer(source)
+    parser: Parser = newParser(lexer=lexer)
+  discard parser.parseProgram()
+  return parser.errors
+
 type
   ExpectedParsing = (string, string)
   ExpectedTokens = seq[ExpectedParsing]
@@ -401,6 +408,33 @@ c: 3
     for testPair in tests:
       var program: Node = parseSource(testPair[0])
       check program.statements[0].toCode() == testPair[1]
+
+  test "trailing commas":
+    var
+      tests: ExpectedTokens = @[
+        ("[1, 2,]", "[1, 2]"),
+        ("""[
+1,
+2,
+]""", "[1, 2]"),
+        ("{a: 1,}", "{a: 1}"),
+        ("""{
+a: 1,
+b: 2,
+}""", "{a: 1, b: 2}"),
+        ("f(1, 2,)", "f(1, 2)"),
+        ("""f(
+1,
+2,
+)""", "f(1, 2)"),
+      ]
+    for testPair in tests:
+      check parseErrors(testPair[0]) == newSeq[string]()
+      check parseSource(testPair[0]).statements[0].toCode() == testPair[1]
+
+  test "missing or doubled commas are parse errors":
+    for source in @["[1 2]", "{a: 1 b: 2}", "f(1 2)", "[1,, 2]", "{a: 1,, b: 2}", "f(1,, 2)"]:
+      check len(parseErrors(source)) > 0
 
   test "hashmap index":
     var

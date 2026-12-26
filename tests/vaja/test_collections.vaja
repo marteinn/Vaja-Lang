@@ -26,6 +26,21 @@ suite("Collections", [
     let [_, second, _third] = numbers
     return second == 2
   end),
+  test("trailing commas in arrays", fn () -> UnitTest.assertEqual([1, 2], [1, 2,])),
+  test("trailing commas in hashmaps", fn ()
+    let multiline = {
+      "a": 1,
+      "b": 2,
+    }
+    return UnitTest.assertEqual({"a": 1, "b": 2}, multiline)
+  end),
+  test("trailing commas in calls", fn ()
+    let add = fn (a, b) -> a + b
+    return add(
+      1,
+      2,
+    ) == 3
+  end),
   test("nested collections", fn () -> {"list": [1, {"deep": true}]}.list[1].deep),
   test("hashmap index", fn () -> colors["red"] == "FF0000"),
   test("HashMap.hasKey", fn () -> HashMap.hasKey("red", colors) and not HashMap.hasKey("blue", colors)),

@@ -1,3 +1,4 @@
 UnitTest.suite("Broken", [
-  UnitTest.test("a", fn () -> true),
+  UnitTest.test("a", fn () -> true)
+  UnitTest.test("b", fn () -> true)
 ])

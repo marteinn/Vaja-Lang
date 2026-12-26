@@ -72,6 +72,9 @@ if mode == RMRepl:
       program: Node = parser.parseProgram()
       byteCode: Bytecode
 
+    if len(parser.errors) > 0:
+      continue
+
     defineMacros(program, macroEnv)
 
     var
@@ -123,6 +126,9 @@ if mode == RMFile:
     lexer: Lexer = newLexer(source=source)
     parser: Parser = newParser(lexer=lexer)
     program: Node = parser.parseProgram()
+
+  if len(parser.errors) > 0:
+    quit(QuitFailure)
 
   defineMacros(program, macroEnv)
 
