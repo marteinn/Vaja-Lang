@@ -4,6 +4,30 @@ let assertError = UnitTest.assertError
 
 suite("Errors", [
   test("unknown name", fn () -> assertError(fn () -> missing, "Name missing is not defined")),
+  test("an error in let stops evaluation", fn ()
+    assertError(fn ()
+      let a = missing
+      "kept going"
+    end, "Name missing is not defined")
+  end),
+  test("an error in destructuring let stops evaluation", fn ()
+    assertError(fn ()
+      let [a] = missing
+      "kept going"
+    end, "Name missing is not defined")
+  end),
+  test("destructuring a missing index stops evaluation", fn ()
+    assertError(fn ()
+      let [a, b] = [1]
+      "kept going"
+    end, "Key 1 not found")
+  end),
+  test("let with an ignored name still evaluates its value", fn ()
+    assertError(fn ()
+      let _ = missing
+      "kept going"
+    end, "Name missing is not defined")
+  end),
   test("variables cannot be reassigned", fn ()
     assertError(fn ()
       let x = 1

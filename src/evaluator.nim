@@ -543,11 +543,14 @@ proc eval*(node: Node, env: var Env): Obj =
       var prefixRight: Obj = eval(node.prefixRight, env)
       evalPrefixExpression(node.prefixOperator, prefixRight)
     of NTAssignStatement:
-      let key = node.assignName.identValue
+      let
+        key = node.assignName.identValue
+        assignmentValue = eval(node.assignValue, env)
+
+      if assignmentValue != nil and isError(assignmentValue):
+        return assignmentValue
       if key.startsWith("_"):
         return nil
-
-      var assignmentValue = eval(node.assignValue, env)
 
       if containsDirectVar(env, key):
         return newError(errorMsg="Variable " & key & " cannot be reassigned")
@@ -555,7 +558,10 @@ proc eval*(node: Node, env: var Env): Obj =
       env = setVar(env, key, assignmentValue)
       nil
     of NTDestructAssignStatement:
-      var assignmentValue = eval(node.destructAssignValue, env)
+      let assignmentValue = eval(node.destructAssignValue, env)
+      if assignmentValue != nil and isError(assignmentValue):
+        return assignmentValue
+
       for item in node.destructAssignNamesAndIndexes:
         let
           key = item[0].identValue
@@ -566,6 +572,8 @@ proc eval*(node: Node, env: var Env): Obj =
         let
           index = eval(item[1], env)
           indexValue = evalIndexOp(assignmentValue, index)
+        if isError(indexValue):
+          return indexValue
         if containsDirectVar(env, key):
           return newError(errorMsg="Variable " & key & " cannot be reassigned")
 

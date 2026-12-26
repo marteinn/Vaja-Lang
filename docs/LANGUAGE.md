@@ -84,7 +84,9 @@ let num = 1
 let float = 1.1
 ```
 
-Variables named or starting with `_` are discarded.
+Variables named or starting with `_` are discarded, their value is still evaluated.
+
+If the value is an error, `let` stops there and returns the error.
 
 ### Destructing assignment
 
