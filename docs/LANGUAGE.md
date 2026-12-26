@@ -259,13 +259,22 @@ end
 
 ## Unittests
 
+A test file ends in a `UnitTest.suite`, or in an array of suites.
+
 ```
-UnitTest.suite("My test suite", [
-  UnitTest.setup(fn () -> {"myState": 1}),
-  UnitTest.test("1 != 2", fn (state) -> 1 == 2)
-    return state.myState == 1
+let suite = UnitTest.suite
+let test = UnitTest.test
+let setup = UnitTest.setup
+
+suite("Counter", [
+  setup(fn () -> {"start": 1}),
+  test("state comes from setup", fn (state) -> state.start == 1),
+  test("fn/end bodies work too", fn (state)
+    let next = state.start + 1
+    return next == 2
   end),
-  UnitTest.test("1 == 1", fn (state) -> 1 == 1)
+  test("doubles", fn () -> UnitTest.assertEqual([2, 4], Array.map(fn (x) -> x * 2, [1, 2]))),
+  test("unknown name", fn () -> UnitTest.assertError(fn () -> foo, "Name foo is not defined"))
 ])
 ```
 
@@ -277,12 +286,21 @@ UnitTest.suite("My test suite", [
 | `assertEqual: expected, actual`                                              |
 | `assertError: function, string`                                              |
 
-A test passes when its function returns `true`. `assertEqual` returns `true` or an error showing both values, `assertError` calls a function without arguments and returns `true` if it returned an error with the given message.
+- `setup` runs before each test, the value it returns is available as `state` in the test. Without `setup`, `state` is an empty hashmap. If `setup` returns an error, every test in the suite fails with it
+- A test passes when its function returns `true`. It fails on `false`, on an error (shown with its message) and on any other value (shown with the value)
+- `assertEqual` returns `true`, or an error showing both values
+- `assertError` calls a function without arguments and returns `true` if it returned an error with the given message
+
+### Running tests
 
 ```
-UnitTest.test("doubles", fn () -> UnitTest.assertEqual([2, 4], Array.map(fn (x) -> x * 2, [1, 2])))
-UnitTest.test("unknown name", fn () -> UnitTest.assertError(fn () -> foo, "Name foo is not defined"))
+./bin/vaja --test tests/vaja
+./bin/vaja --test tests/vaja/test_strings.vaja
 ```
+
+Directories are searched recursively for `test_*.vaja` files, other files such as modules imported by tests are skipped. Each test file runs from its own directory, so imports and relative paths resolve next to it.
+
+The run exits with 1 if a test fails or crashes, or if a file cannot be read, does not parse or does not end in a suite. Failures are listed again at the end of the output.
 
 
 ## Builtin modules

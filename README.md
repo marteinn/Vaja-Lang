@@ -86,7 +86,9 @@ The name comes from a lumber mill in the northen of Sweden.
 
 
 ## Running tests
-- `nimble test`
+- `nimble test` runs the Nim unit tests, builds `bin/vaja` and runs the Väja test suite in `tests/vaja`
+- `nimble test_vaja` runs only the Väja test suite
+- `./bin/vaja --test <files or directories>` runs Väja test files, see [Unittests](docs/LANGUAGE.md#unittests)
 
 
 ## Credits
