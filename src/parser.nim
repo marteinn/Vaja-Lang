@@ -52,8 +52,9 @@ type
     SUM = 5
     PRODUCT = 6
     PREFIX = 7
-    CALL = 8
-    INDEX = 9
+    COMPOSITION = 8
+    CALL = 9
+    INDEX = 10
 var
   precedences: Table[TokenType, Precedence] = {
     TokenType.PLUS: Precedence.SUM,
@@ -77,8 +78,8 @@ var
     TokenType.PIPELARROW: Precedence.SUM,
     TokenType.DOT: Precedence.INDEX,
     TokenType.LBRACKET: Precedence.INDEX,
-    TokenType.DOUBLELT: Precedence.INDEX,
-    TokenType.DOUBLEGT: Precedence.INDEX,
+    TokenType.DOUBLELT: Precedence.COMPOSITION,
+    TokenType.DOUBLEGT: Precedence.COMPOSITION,
   }.toTable
 
 proc newParser*(lexer: Lexer): Parser  # Forward declaration

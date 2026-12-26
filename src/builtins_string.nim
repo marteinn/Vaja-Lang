@@ -1,6 +1,7 @@
 import tables
 import sequtils
 import strutils
+from unicode import nil
 from obj import
   Obj,
   ObjType,
@@ -163,6 +164,25 @@ proc stringToUpper(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   let obj: Obj = arguments[0]
   return newStr(obj.strValue.toUpper())
 
+proc stringTrim(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  requireNumArgs(arguments, 1)
+  requireArgOfType(arguments, 0, ObjType.OTString)
+
+  return newStr(arguments[0].strValue.strip())
+
+proc stringCapitalize(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  requireNumArgs(arguments, 1)
+  requireArgOfType(arguments, 0, ObjType.OTString)
+
+  let source: string = arguments[0].strValue
+  if len(source) == 0:
+    return newStr("")
+
+  let firstLen: int = unicode.runeLenAt(source, 0)
+  return newStr(
+    unicode.toUpper(source[0 ..< firstLen]) & unicode.toLower(source[firstLen .. ^1])
+  )
+
 proc stringToLower(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
   requireArgOfType(arguments, 0, ObjType.OTString)
@@ -229,6 +249,8 @@ let functions*: OrderedTable[string, Obj] = {
   "slice": newBuiltin(builtinFn=stringSlice),
   "toUpper": newBuiltin(builtinFn=stringToUpper),
   "toLower": newBuiltin(builtinFn=stringToLower),
+  "trim": newBuiltin(builtinFn=stringTrim),
+  "capitalize": newBuiltin(builtinFn=stringCapitalize),
   "toArray": newBuiltin(builtinFn=stringToArray),
   "left": newBuiltin(builtinFn=stringLeft),
   "right": newBuiltin(builtinFn=stringRight),

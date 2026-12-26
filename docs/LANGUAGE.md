@@ -250,7 +250,9 @@ Operators bind from loosest to tightest:
 5. `+`, `-`, `|>`, `<|`
 6. `*`, `/`, `%`, `**`, `++`
 7. prefix `-` and `not`
-8. calls, then indexing, `<<` and `>>`
+8. `<<`, `>>`
+9. calls
+10. indexing and `.`
 
 So `2 + 3 * 4 == 14 and not false` reads as `((2 + (3 * 4)) == 14) and (not false)`.
 
@@ -381,6 +383,8 @@ The run exits with 1 if a test fails or crashes, or if a file cannot be read, do
 | `slice: int, int, string`                                                    |
 | `toUpper: string`                                                            |
 | `toLower: string`                                                            |
+| `trim: string`                                                               |
+| `capitalize: string`                                                         |
 | `toArray: string`                                                            |
 | `left: int, string`                                                          |
 | `right: int, string`                                                         |

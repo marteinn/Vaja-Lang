@@ -26,7 +26,7 @@ Array.map(fn (x) -> x*2, myLongerList)
 let isTrue = if (2 > 1) true else false end
 print(String.len("my string"))
 1.1 |> type()
-let trimAndCapitalize = capitalize << trim
+let trimAndCapitalize = String.capitalize << String.trim
 trimAndCapitalize("   helllo world")
 ```
 

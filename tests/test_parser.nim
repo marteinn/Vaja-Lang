@@ -477,6 +477,17 @@ b: 2,
       var program: Node = parseSource(testPair[0])
       check program.statements[0].toCode() == testPair[1]
 
+  test "composition binds looser than property access and calls":
+    var
+      tests: seq[(string, NodeType)] = @[
+        ("String.capitalize << String.trim", NodeType.NTFNCompositionRL),
+        ("String.trim >> String.capitalize", NodeType.NTFNCompositionLR),
+        ("f(1) << g(2)", NodeType.NTFNCompositionRL),
+      ]
+    for testPair in tests:
+      var program: Node = parseSource(testPair[0])
+      check program.statements[0].expression.nodeType == testPair[1]
+
   test "comment parsing":
     var
       tests: ExpectedTokens = @[
