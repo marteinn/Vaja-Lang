@@ -1,5 +1,4 @@
 import tables
-import hashes
 import unittest
 from ast import
   Node,

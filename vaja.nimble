@@ -11,7 +11,7 @@ binDir        = "bin"
 
 # Dependencies
 
-requires "nim >= 1.6.0 & < 2.0.0"
+requires "nim >= 2.4.0"
 
 import os, strutils, algorithm
 

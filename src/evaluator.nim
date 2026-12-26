@@ -372,10 +372,11 @@ proc resolveAndApplyFunction*(fn: Obj, arguments: seq[Obj], env: var Env): Obj =
 
 proc pipeIntoCall(token: Token, target: Node, value: Node): Node =
   if target.nodeType == NTCallExpression:
-    var call: Node
-    deepCopy(call, target)
-    call.callArguments.add(value)
-    return call
+    return newCallExpression(
+      token=target.token,
+      callFunction=target.callFunction,
+      callArguments=target.callArguments & @[value]
+    )
   return newCallExpression(token=token, callFunction=target, callArguments= @[value])
 
 proc evalIfExpression(node: Node, env: var Env): Obj =

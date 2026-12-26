@@ -3,7 +3,6 @@ from lexer import newLexer, Lexer
 from parser import Parser, newParser, parseProgram
 from ast import Node, NodeType, toCode
 from obj import Obj, ObjType, Env, newEnv, inspect, containsVar, inspect, getVar
-from evaluator import eval
 from eval_macro_expansion import defineMacros, expandMacros
 
 type

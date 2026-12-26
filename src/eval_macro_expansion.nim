@@ -62,7 +62,7 @@ proc defineMacros*(program: var Node, env: var Env): void =
   var statements: seq[Node] = program.statements
   for index in countdown(high(definitions), low(definitions)):
     let defIndex: int = definitions[index]
-    statements.delete(defIndex, defIndex)
+    statements.delete(defIndex)
 
   program.statements = statements
   discard

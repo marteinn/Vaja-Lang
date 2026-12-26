@@ -47,7 +47,7 @@ end) \
 ```
 
 ## Compiling from source
-- Install Nim 1.6, for example with [choosenim](https://github.com/nim-lang/choosenim): `choosenim 1.6.20` (Nim 2.x is not supported yet)
+- Install Nim 2.4 or later, for example with [choosenim](https://github.com/nim-lang/choosenim): `choosenim 2.4.2`
 - Install PCRE (used by the Regex module), on macOS: `brew install pcre`, on Debian/Ubuntu: `apt-get install libpcre3`
 - Compile vaja: `nim c -o:bin/vaja src/vaja.nim`
 

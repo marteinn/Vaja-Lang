@@ -122,7 +122,7 @@ method pushFrame(vm: var VM, frame: Frame): Frame {.base.} =
   vm.framesIndex = vm.framesIndex + 1
   return frame
 
-method pushClosure(vm: var VM, constIndex: int, numFree: int): VMError =
+method pushClosure(vm: var VM, constIndex: int, numFree: int): VMError {.base.} =
   let compiledFn: Obj = vm.constants[constIndex]
   if compiledFn.objType != ObjType.OTCompiledFunction:
     return VMError(message: fmt"{compiledFn.objType} is not a function")

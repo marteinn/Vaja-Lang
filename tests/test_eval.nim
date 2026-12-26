@@ -4,7 +4,6 @@ from parser import Parser, newParser, parseProgram
 from ast import Node, NodeType, toCode
 from obj import Obj, ObjType, Env, newEnv, inspect
 from evaluator import eval
-from eval_macro_expansion import defineMacros
 
 proc evalSource(source: string): Obj =
   var
@@ -57,7 +56,8 @@ suite "eval tests":
     var
       tests: ExpectedEvals = @[
         ("2.2", "2.2"),
-        ("2.2 + 1.1", "3.3"),
+        ("2.2 + 1.1", "3.3000000000000003"),
+        ("2.5 + 1.25", "3.75"),
         ("1 - 0.5", "0.5"),
         ("1*5.5", "5.5"),
         ("10/2", "5.0"),

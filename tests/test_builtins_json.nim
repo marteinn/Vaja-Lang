@@ -1,4 +1,3 @@
-import os
 import unittest
 from strutils import startsWith
 from lexer import newLexer, Lexer
