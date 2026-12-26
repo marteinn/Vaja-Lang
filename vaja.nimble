@@ -21,15 +21,30 @@ proc testFiles(dir: string, ext: string): seq[string] =
       result.add(file)
   result.sort()
 
-task test_vaja, "Run the Väja test suite":
+proc buildVaja() =
   exec "nim c -o:bin/vaja src/vaja.nim"
-  exec "bin/vaja --test tests/vaja"
 
-task test, "Run all tests":
-  exec "nim c -o:bin/vaja src/vaja.nim"
+proc runNimTests() =
   for file in testFiles("tests", ".nim"):
     exec "nim c -r " & file
+
+proc runVajaTests() =
   exec "bin/vaja --test tests/vaja"
+
+task build_vaja, "Build bin/vaja":
+  buildVaja()
+
+task test_nim, "Run the Nim unit tests, test_cli needs bin/vaja from build_vaja":
+  runNimTests()
+
+task test_vaja, "Build bin/vaja and run the Väja test suite":
+  buildVaja()
+  runVajaTests()
+
+task test, "Build bin/vaja and run all tests":
+  buildVaja()
+  runNimTests()
+  runVajaTests()
 
 task test_lexer, "Test lexer":
   exec r"nim c -r tests/test_lexer.nim"

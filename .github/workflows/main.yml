@@ -3,14 +3,28 @@ name: CI
 on: [push]
 
 jobs:
-  build:
+  test:
+    name: Build and test
     runs-on: ubuntu-latest
     container:
       image: docker://nimlang/nim:1.6.20
     steps:
-    - uses: actions/checkout@v4
-    - name: Install pcre
-      run: apt-get update && apt-get install -y libpcre3
-    - name: Run tests
-      run: nimble test
+    - name: Check out code
+      uses: actions/checkout@v4
 
+    - name: Install PCRE (used by the Regex module)
+      run: apt-get update && apt-get install -y libpcre3
+
+    - name: Show Nim version
+      run: |
+        nim -v
+        nimble -v
+
+    - name: Build bin/vaja
+      run: nimble build_vaja
+
+    - name: Run Nim unit tests
+      run: nimble test_nim
+
+    - name: Run Väja test suite
+      run: bin/vaja --test tests/vaja
