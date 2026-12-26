@@ -575,6 +575,14 @@ end
         ("type(nil)", "nil"),
         ("type([1, 2])", "array"),
         ("type({})", "hashmap"),
+        ("""type(Regex.fromString("a"))""", "regex"),
+        ("type(fn (x) -> x)", "function"),
+        ("fn f(x) -> x; type(f)", "function"),
+        ("type(print)", "function"),
+        ("type(Array.map(identity))", "function"),
+        ("type(String)", "module"),
+        ("type(Http.createServer())", "native"),
+        ("type(quote(1))", "quote"),
       ]
 
     for testPair in tests:

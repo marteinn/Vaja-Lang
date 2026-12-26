@@ -27,20 +27,23 @@ import test_utils
 proc builtinType(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)
 
-  let obj = arguments[0]
-  let objType = case obj.objType:
+  let objType: string = case arguments[0].objType:
     of ObjType.OTInteger: "integer"
     of ObjType.OTFloat: "float"
     of ObjType.OTString: "string"
     of ObjType.OTArray: "array"
     of ObjType.OTBoolean: "boolean"
-    of ObjType.OTNIL: "nil"
+    of ObjType.OTNil: "nil"
     of ObjType.OTHashMap: "hashmap"
     of ObjType.OTRegex: "regex"
-    else: ""
-
-  if objType == "":
-    return OBJ_NIL
+    of ObjType.OTFunction, ObjType.OTFunctionGroup, ObjType.OTBuiltin,
+        ObjType.OTClosure, ObjType.OTCompiledFunction: "function"
+    of ObjType.OTModule, ObjType.OTBuiltinModule: "module"
+    of ObjType.OTNativeObject: "native"
+    of ObjType.OTQuote: "quote"
+    of ObjType.OTMacro: "macro"
+    of ObjType.OTError: "error"
+    of ObjType.OTReturn: "return"
 
   return newStr(strValue=objType)
 

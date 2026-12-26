@@ -342,12 +342,13 @@ The run exits with 1 if a test fails or crashes, or if a file cannot be read, do
 
 | Signature                                                                    |
 | ---------------------------------------------------------------------------- |
-| `len: id`                                                                    |
 | `print: id`                                                                  |
 | `type: id`                                                                   |
 | `exit`                                                                       |
 | `identity: a -> a`                                                           |
 | `always: a -> b -> a`                                                        |
+
+`type` returns one of `"integer"`, `"float"`, `"string"`, `"boolean"`, `"nil"`, `"array"`, `"hashmap"`, `"regex"`, `"function"`, `"module"`, `"native"` (such as an Http server) or `"quote"`. Use `Array.len`, `String.len` or `HashMap.len` for lengths.
 
 
 ### Array module

@@ -35,6 +35,9 @@ suite("Basics", [
     let [first, second] = ["red", "blue"]
     return first == "red" and second == "blue"
   end),
+  test("type of functions and modules", fn ()
+    type(fn () -> 1) == "function" and type(print) == "function" and type(String) == "module"
+  end),
   test("type of values", fn ()
     type(1) == "integer" and type(1.1) == "float" and type("a") == "string" and type(true) == "boolean"
   end)
