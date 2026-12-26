@@ -141,6 +141,7 @@ if mode == RMTestRunner:
   var
     suites: seq[tuple[suite: Obj, tests: seq[Obj], env: Env, setUp: Obj]] = @[]
     numTests: int = 0
+    parseFailures: int = 0
     baseDir: string = getCurrentDir()
 
   for file in execFiles:
@@ -156,6 +157,11 @@ if mode == RMTestRunner:
       program: Node = parser.parseProgram()
       env: Env = newEnv()
       macroEnv: Env = newEnv()
+
+    if len(parser.errors) > 0:
+      stdout.write("\n" & file & ": parse failed, " & parser.errors.join(", ") & "\n")
+      parseFailures += 1
+      continue
 
     defineMacros(program, macroEnv)
 
@@ -184,7 +190,7 @@ if mode == RMTestRunner:
   stdout.flushFile
 
   # Run tests
-  var failures: int = 0
+  var failures: int = parseFailures
   for suite in suites:
     var
       obj: Obj = suite.suite

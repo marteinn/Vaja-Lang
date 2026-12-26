@@ -1,0 +1,25 @@
+let suite = UnitTest.suite
+let test = UnitTest.test
+
+let numbers = [1, 2, 3, 4]
+let colors = {"red": "FF0000", "black": "000000"}
+
+suite("Collections", [
+  test("array index", fn () -> (numbers[0] == 1) and (numbers[3] == 4)),
+  test("array concatenation", fn () -> Array.len(numbers ++ [5, 6]) == 6),
+  test("Array.map", fn () -> Array.map(fn (x) -> x * 2, numbers)[3] == 8),
+  test("Array.filter", fn () -> Array.len(Array.filter(fn (x) -> (x % 2) == 0, numbers)) == 2),
+  test("Array.reduce", fn () -> Array.reduce(fn (acc, x) -> acc + x, 0, numbers) == 10),
+  test("Array.head and Array.last", fn () -> (Array.head(numbers) == 1) and (Array.last(numbers) == 4)),
+  test("Array.contains", fn () -> Array.contains(3, numbers) and not Array.contains(9, numbers)),
+  test("arrays are immutable", fn ()
+    let pushed = Array.push(5, numbers)
+    return (Array.len(numbers) == 4) and (Array.len(pushed) == 5)
+  end),
+  test("hashmap index", fn () -> colors["red"] == "FF0000"),
+  test("hashmap dot access", fn () -> colors.black == "000000"),
+  test("HashMap.insert returns a new hashmap", fn ()
+    let more = HashMap.insert("white", "FFFFFF", colors)
+    return (more.white == "FFFFFF") and (HashMap.len(colors) == 2)
+  end)
+])

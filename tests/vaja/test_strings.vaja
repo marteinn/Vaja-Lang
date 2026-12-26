@@ -1,0 +1,13 @@
+let suite = UnitTest.suite
+let test = UnitTest.test
+
+suite("Strings", [
+  test("concatenation", fn () -> ("hello " ++ "world") == "hello world"),
+  test("escaped quotes", fn () -> String.len("a\"b") == 3),
+  test("String.len", fn () -> String.len("my string") == 9),
+  test("String.toUpper and String.toLower", fn () -> (String.toUpper("hi") == "HI") and (String.toLower("HI") == "hi")),
+  test("String.join", fn () -> String.join(",", ["a", "b"]) == "a,b"),
+  test("String.split", fn () -> Array.len(String.split(",", "a,b,c")) == 3),
+  test("Regex.contains", fn () -> Regex.contains(Regex.fromString("a+"), "caaat")),
+  test("Base64.encode", fn () -> Base64.encode("krautrock") == "a3JhdXRyb2Nr")
+])

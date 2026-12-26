@@ -1,0 +1,37 @@
+let suite = UnitTest.suite
+let test = UnitTest.test
+
+suite("Basics", [
+  test("integer arithmetic", fn () -> (2 + 3 * 4) == 14),
+  test("grouped expressions", fn () -> (2 + 3) * 4 == 20),
+  test("modulo", fn () -> 7 % 3 == 1),
+  test("exponent", fn () -> 2 ** 3 == 8),
+  test("float arithmetic", fn () -> (1.5 + 1.5) == 3.0),
+  test("arithmetic negation", fn () -> (-3 + 5) == 2),
+  test("comparison operators", fn () -> (1 < 2) and (2 <= 2) and (3 > 2) and (3 >= 3)),
+  test("logical operators", fn () -> (true or false) and not false),
+  test("not nil is true", fn () -> not nil),
+  test("if expression", fn () -> if (2 > 1) true else false end),
+  test("if without else is nil", fn () -> type(if (false) 1 end) == "nil"),
+  test("case expression", fn ()
+    let res = case (1 > 2)
+      of true -> "yes"
+      of false -> "no"
+    end
+    return res == "no"
+  end),
+  test("case wildcard", fn ()
+    let res = case (3)
+      of 1 -> "one"
+      of _ -> "other"
+    end
+    return res == "other"
+  end),
+  test("let and destructuring", fn ()
+    let [first, second] = ["red", "blue"]
+    return (first == "red") and (second == "blue")
+  end),
+  test("type of values", fn ()
+    (type(1) == "integer") and (type(1.1) == "float") and (type("a") == "string") and (type(true) == "boolean")
+  end)
+])

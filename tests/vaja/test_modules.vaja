@@ -1,0 +1,8 @@
+import MathHelpers
+
+let suite = UnitTest.suite
+let test = UnitTest.test
+
+suite("Modules", [
+  test("imported module function", fn () -> MathHelpers.square(4) == 16)
+])

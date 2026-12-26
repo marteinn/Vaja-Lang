@@ -1,0 +1,38 @@
+let suite = UnitTest.suite
+let test = UnitTest.test
+
+fn greet("john") -> "john sings"
+fn greet("ringo") -> "ringo drums"
+fn greet(name) -> name ++ " hums"
+
+fn adder(x)
+  fn (y) -> x + y
+end
+
+fn factorial(0) -> 1
+fn factorial(n) -> n * factorial(n - 1)
+
+let double = fn (x) -> x * 2
+let inc = fn (x) -> x + 1
+
+suite("Functions", [
+  test("arrow function", fn () -> double(4) == 8),
+  test("fn/end with implicit return", fn ()
+    let f = fn (x)
+      x + 1
+    end
+    return f(1) == 2
+  end),
+  test("pattern matching on literals", fn () -> (greet("john") == "john sings") and (greet("ringo") == "ringo drums")),
+  test("pattern matching fallback", fn () -> greet("paul") == "paul hums"),
+  test("closures", fn () -> adder(1)(2) == 3),
+  test("recursion", fn () -> factorial(5) == 120),
+  test("higher order functions", fn ()
+    let apply = fn (f, x) -> f(x)
+    return apply(double, 3) == 6
+  end),
+  test("pipe operator", fn () -> (3 |> double() |> inc()) == 7),
+  test("composition right to left", fn () -> (inc << double)(3) == 7),
+  test("composition left to right", fn () -> (inc >> double)(3) == 8),
+  test("identity and always", fn () -> (identity(5) == 5) and (always(1)(2) == 1))
+])

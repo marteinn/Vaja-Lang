@@ -13,6 +13,23 @@ binDir        = "bin"
 
 requires "nim >= 1.6.0 & < 2.0.0"
 
+import os, strutils, algorithm
+
+proc testFiles(dir: string, ext: string): seq[string] =
+  for file in listFiles(dir):
+    if file.extractFilename.startsWith("test_") and file.endsWith(ext):
+      result.add(file)
+  result.sort()
+
+task test_vaja, "Run the Väja test suite":
+  exec "nim c -o:bin/vaja src/vaja.nim"
+  exec "bin/vaja --test " & testFiles("tests/vaja", ".vaja").join(" ")
+
+task test, "Run all tests":
+  for file in testFiles("tests", ".nim"):
+    exec "nim c -r " & file
+  exec "nimble test_vaja"
+
 task test_lexer, "Test lexer":
   exec r"nim c -r tests/test_lexer.nim"
 
