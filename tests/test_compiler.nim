@@ -71,39 +71,27 @@ proc flattenInstructions(instructions: seq[Instructions]): Instructions =
     for y in x:
       result.add(y)
 
-proc testInstructions(expected: seq[Instructions], actual: Instructions) =
-  let
-    flatExpected = flattenInstructions(expected)
-    hasEqLength = len(flatExpected) == len(actual)
-
+template testInstructions(expected: seq[Instructions], actual: Instructions) =
+  let flatExpected = flattenInstructions(expected)
   check(len(flatExpected) == len(actual))
   check(toString(flatExpected) == toString(actual))
+  if len(flatExpected) == len(actual):
+    for i, instruction in flatExpected:
+      check(actual[i] == instruction)
 
-  if not hasEqLength:
-    return
-
-  for i, instruction in flatExpected:
-    check(actual[i] == instruction)
-
-proc testConstants(expected: seq[TestValue], actual: seq[Obj]) =
-  let
-    hasEqLength = len(expected) == len(actual)
-
+template testConstants(expected: seq[TestValue], actual: seq[Obj]) =
   check(len(expected) == len(actual))
+  if len(expected) == len(actual):
+    for i, constant in expected:
+      check(constant == actual[i])
 
-  if not hasEqLength:
-    return
-
-  for i, constant in expected:
-    check(constant == actual[i])
-
-proc runTests(tests: seq[CompilerTestCase]) =
+template runTests(tests: seq[CompilerTestCase]) =
   for x in tests:
     let program = parseSource(x.input)
     var compiler = newCompiler()
     let err = compiler.compile(program)
     if err != nil:
-      echo fmt"Compile contains error: {err.message}"
+      echo "Compile contains error: " & err.message
 
     check(err == nil)
 

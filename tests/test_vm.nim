@@ -15,10 +15,7 @@ proc parseSource(source: string): Node =
     program: Node = parser.parseProgram()
   return program
 
-proc testExpectedObj(expected: TestValue, actual: Obj) =
-  check(expected == actual)
-
-proc runTests(tests: seq[(string, TestValue)]) =
+template runTests(tests: seq[(string, TestValue)]) =
   for x in tests:
     let program = parseSource(x[0])
     var compiler = newCompiler()
@@ -28,12 +25,12 @@ proc runTests(tests: seq[(string, TestValue)]) =
     var vm: VM = newVM(compiler.toBytecode())
     let vmErr = vm.runVM()
     if x[1].valueType == TVTVMError:
-      echo vmErr.message
-      check(x[1].vmErrorMsg == vmErr.message)
+      check(vmErr != nil)
+      if vmErr != nil:
+        check(x[1].vmErrorMsg == vmErr.message)
     else:
       check(vmErr == nil)
-      let obj: Obj = vm.lastPoppedStackElement()
-      testExpectedObj(x[1], obj)
+      check(x[1] == vm.lastPoppedStackElement())
 
 suite "vm tests":
   test "calling builtins":
