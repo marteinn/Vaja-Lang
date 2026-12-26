@@ -31,6 +31,8 @@ suite("Strings", [
     String.left(10, "abc") == "abc" and String.right(10, "abc") == "abc" and String.left(-1, "abc") == "" and String.right(-1, "abc") == ""
   end),
   test("String.left and String.right", fn () -> String.left(4, "Future days") == "Futu" and String.right(4, "Tago Mago") == "Mago"),
+  test("String.contains curried", fn () -> UnitTest.assertEqual(["ab", "ba"], Array.filter(String.contains("a"), ["ab", "c", "ba"]))),
+  test("String.left and String.right curried", fn () -> UnitTest.assertEqual(["Fu", "go"], [String.left(2)("Future"), "Tago" |> String.right(2)])),
   test("String.contains", fn () -> String.contains("go Ma", "Tago Mago") and not String.contains("Hello", "Tago Mago")),
   test("String.toArray", fn () -> UnitTest.assertEqual(["a", "b"], String.toArray("ab"))),
   test("String.map", fn ()

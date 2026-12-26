@@ -28,6 +28,18 @@ suite("Errors", [
       "kept going"
     end, "Name missing is not defined")
   end),
+  test("nested destructuring with a missing index", fn ()
+    assertError(fn ()
+      let [[a, b]] = [[1]]
+      "kept going"
+    end, "Index 1 out of range")
+  end),
+  test("nested destructuring of a value that is not an array", fn ()
+    assertError(fn ()
+      let [[a]] = [1]
+      "kept going"
+    end, "Index operation is not supported")
+  end),
   test("variables cannot be reassigned", fn ()
     assertError(fn ()
       let x = 1

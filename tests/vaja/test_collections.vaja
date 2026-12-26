@@ -27,6 +27,14 @@ suite("Collections", [
   test("Array.append", fn () -> UnitTest.assertEqual([1, 2, 3, 4], Array.append([1, 2], [3, 4]))),
   test("Array.deleteAt", fn () -> UnitTest.assertEqual([2, 3, 4], Array.deleteAt(0, numbers))),
   test("Array.replaceAt", fn () -> UnitTest.assertEqual([1, 55, 3, 4], Array.replaceAt(1, 55, numbers))),
+  test("nested destructuring", fn ()
+    let [[a, b], c, [[d]]] = [[1, 2], 3, [[4]]]
+    return UnitTest.assertEqual([1, 2, 3, 4], [a, b, c, d])
+  end),
+  test("nested destructuring ignores _", fn ()
+    let [[_, b], _rest] = [[1, 2], 3]
+    return b == 2
+  end),
   test("destructuring ignores _", fn ()
     let [_, second, _third] = numbers
     return second == 2
@@ -62,6 +70,10 @@ suite("Collections", [
   test("HashMap.toArray", fn () -> UnitTest.assertEqual([["a", 1], ["b", 2]], HashMap.toArray({"a": 1, "b": 2}))),
   test("HashMap.map", fn () -> UnitTest.assertEqual({"a": 2, "b": 4}, HashMap.map(fn (_, value) -> value * 2, {"a": 1, "b": 2}))),
   test("HashMap.filter", fn () -> UnitTest.assertEqual({"b": 2}, HashMap.filter(fn (key, _) -> key == "b", {"a": 1, "b": 2}))),
+  test("HashMap.reduce curried", fn ()
+    let sum = HashMap.reduce(fn (acc, curr, _key) -> acc + curr, 0)
+    return sum({"a": 1, "b": 2}) == 3
+  end),
   test("HashMap.reduce", fn () -> HashMap.reduce(fn (acc, curr, _key) -> acc + curr, 0, {"a": 1, "b": 2, "c": 3}) == 6),
   test("hashmap dot access", fn () -> colors.black == "000000"),
   test("HashMap.insert returns a new hashmap", fn ()

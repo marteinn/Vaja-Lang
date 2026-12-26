@@ -3,7 +3,7 @@
 ## Some principles
 
 - Everything is modules and functions
-- All standard library functions are curried
+- All standard library functions are curried, `String.contains("a")` returns a function waiting for the string
 - All data types are immutable
 - `map`, `filter` and `reduce` are used for sequence operations
 - No OOP or inheritance
@@ -112,6 +112,15 @@ If the value is an error, `let` stops there and returns the error.
 let [firstColor] = ["red", "blue", "purple"]
 firstColor  # red
 ```
+
+Patterns can be nested, and names starting with `_` are skipped:
+
+```
+let [[x, y], _label] = [[10, 20], "corner"]
+y  # 20
+```
+
+A pattern can only hold names and nested arrays, anything else is a parse error. A missing index returns an error such as `Index 1 out of range`.
 
 
 ## Functions

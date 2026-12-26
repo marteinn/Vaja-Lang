@@ -441,6 +441,25 @@ proc evalIndexOp(left: Obj, index: Obj): Obj =
 
   return newError(errorMsg="Index operation is not supported")
 
+proc bindPattern(pattern: Node, value: Obj, env: var Env): Obj =
+  if pattern.nodeType == NTIdentifier and pattern.identValue.startsWith("_"):
+    return nil
+  if isError(value):
+    return value
+
+  if pattern.nodeType == NTArrayLiteral:
+    for index, element in pattern.arrayElements:
+      let res: Obj = bindPattern(element, evalIndexOp(value, newInteger(index)), env)
+      if res != nil:
+        return res
+    return nil
+
+  let key: string = pattern.identValue
+  if containsDirectVar(env, key):
+    return newError(errorMsg="Variable " & key & " cannot be reassigned")
+  env = setVar(env, key, value)
+  return nil
+
 proc isUnquoteCall(node: Node): bool =
   if node.nodeType != NTCallExpression:
     return false
@@ -584,21 +603,9 @@ proc eval*(node: Node, env: var Env): Obj =
         return assignmentValue
 
       for item in node.destructAssignNamesAndIndexes:
-        let
-          key = item[0].identValue
-
-        if key.startsWith("_"):
-          continue
-
-        let
-          index = eval(item[1], env)
-          indexValue = evalIndexOp(assignmentValue, index)
-        if isError(indexValue):
-          return indexValue
-        if containsDirectVar(env, key):
-          return newError(errorMsg="Variable " & key & " cannot be reassigned")
-
-        env = setVar(env, key, indexValue)
+        let res: Obj = bindPattern(item[0], evalIndexOp(assignmentValue, eval(item[1], env)), env)
+        if res != nil:
+          return res
       nil
     of NTIdentifier: evalIdentifier(node, env)
     of NTBoolean: toBoolObj(node.boolValue)

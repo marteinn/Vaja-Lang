@@ -128,7 +128,7 @@ proc toCode*(node: Node): string =
     of NTDestructAssignStatement:
       let keys: seq[string] = map(
         node.destructAssignNamesAndIndexes,
-        proc(x: (Node, Node)): string = x[0].identValue
+        proc(x: (Node, Node)): string = toCode(x[0])
       )
       "let [" & join(keys, ", ") & "] = " & toCode(node.destructAssignValue)
     of NTFunctionLiteral:

@@ -11,6 +11,11 @@ let call = fn (url, method)
 end
 
 UnitTest.suite("Http", [
+  UnitTest.test("Http.call curried", fn ()
+    let server = Http.createServer() |> Http.addHandler(handler)
+    let get = Http.call("/curried", "get", "", [])
+    return get(server).response.body == "get /curried"
+  end),
   UnitTest.test("handler response is returned", fn ()
     let res = call("/about", "post").response
     return res.status == 201 and res.body == "post /about"

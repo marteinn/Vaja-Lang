@@ -1,5 +1,6 @@
 import tables
 from strutils import parseInt, parseFloat
+from sequtils import all
 
 from lexer import Lexer, nextToken, newLexer
 from token import Token, TokenType, newEmptyToken
@@ -654,6 +655,15 @@ proc parseAssignmentRegularStatement(parser: var Parser): Node =
     assignValue=assignValue,
   )
 
+proc isDestructPattern(node: Node): bool =
+  if node == nil:
+    return false
+  if node.nodeType == NTIdentifier:
+    return true
+  if node.nodeType == NTArrayLiteral:
+    return all(node.arrayElements, isDestructPattern)
+  return false
+
 proc parseAssignmentArrayUnpackStatement(parser: var Parser): Node =
   let
     token: Token = parser.nextParserToken()
@@ -666,6 +676,10 @@ proc parseAssignmentArrayUnpackStatement(parser: var Parser): Node =
 
   if parser.peekToken.tokenType in [TokenType.NEWLINE, TokenType.SEMICOLON]:
     discard parser.nextParserToken()
+
+  if not all(unpackIdentifiers, isDestructPattern):
+    parser.errors.add("Destructuring only supports names and nested arrays")
+    return nil
 
   var namesAndIndexes: seq[(Node, Node)] = @[]
   for index, ident in unpackIdentifiers:

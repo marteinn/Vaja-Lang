@@ -204,6 +204,7 @@ proc stringToArray(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   return newArray(arrayElements=arrayElements)
 
 proc stringLeft(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 2, stringLeft)
   requireNumArgs(arguments, 2)
   requireArgOfType(arguments, 0, ObjType.OTInteger)
   requireArgOfType(arguments, 1, ObjType.OTString)
@@ -214,6 +215,7 @@ proc stringLeft(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   return newStr(clampedSlice(source.strValue, 0, length))
 
 proc stringRight(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 2, stringRight)
   requireNumArgs(arguments, 2)
   requireArgOfType(arguments, 0, ObjType.OTInteger)
   requireArgOfType(arguments, 1, ObjType.OTString)
@@ -225,6 +227,7 @@ proc stringRight(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   return newStr(clampedSlice(source.strValue, strLength - max(length, 0), strLength))
 
 proc stringContains(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 2, stringContains)
   requireNumArgs(arguments, 2)
   requireArgOfType(arguments, 0, ObjType.OTString)
   requireArgOfType(arguments, 1, ObjType.OTString)

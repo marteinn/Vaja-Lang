@@ -432,6 +432,15 @@ b: 2,
       check parseErrors(testPair[0]) == newSeq[string]()
       check parseSource(testPair[0]).statements[0].toCode() == testPair[1]
 
+  test "nested destructuring":
+    check parseErrors("let [[a, b], c] = x") == newSeq[string]()
+    check parseSource("let [[a, b], c] = x").statements[0].toCode() == "let [[a, b], c] = x"
+    check parseSource("let [a, [b, [c]]] = x").statements[0].toCode() == "let [a, [b, [c]]] = x"
+
+  test "destructuring only takes names and nested arrays":
+    for source in @["let [1, a] = x", "let [a + b] = x", "let [[\"a\"]] = x"]:
+      check parseErrors(source) == @["Destructuring only supports names and nested arrays"]
+
   test "string errors are parse errors":
     check parseErrors("\"a\\qb\"") == @["Unknown escape \\q in string"]
     check parseErrors("let a = \"abc") == @["Unterminated string"]

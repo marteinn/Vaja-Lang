@@ -43,6 +43,10 @@ suite("Functions", [
     let doubleAll = Array.map(double)
     return UnitTest.assertEqual([2, 4], doubleAll([1, 2]))
   end),
+  test("UnitTest.test curried", fn ()
+    let check = fn () -> true
+    return UnitTest.assertEqual(UnitTest.test("a", check), UnitTest.test("a")(check))
+  end),
   test("curried functions in a pipe", fn () -> UnitTest.assertEqual([4, 8], [1, 2] |> Array.map(double) |> Array.map(double))),
   test("pattern matching on arity", fn ()
     fn describe(a) -> "one"

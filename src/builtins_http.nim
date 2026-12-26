@@ -211,6 +211,7 @@ proc isHeaderPair(header: Obj): bool =
     header.arrayElements[1].objType == ObjType.OTString
 
 proc httpCall(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 5, httpCall)
   requireNumArgs(arguments, 5)
   requireArgOfType(arguments, 0, ObjType.OTString)
   requireArgOfType(arguments, 1, ObjType.OTString)

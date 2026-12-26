@@ -21,6 +21,7 @@ proc describe(obj: Obj, other: Obj): string =
   return obj.inspect() & " (" & $obj.objType & ")"
 
 proc unitTestSuite(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 2, unitTestSuite)
   requireNumArgs(arguments, 2)
   requireArgOfType(arguments, 0, ObjType.OTString)
   requireArgOfType(arguments, 1, ObjType.OTArray)
@@ -41,6 +42,7 @@ proc unitTestSetup(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   return newArray(arrayElements=arrayElements)
 
 proc unitTestTest(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
+  curryIfMissingArgs(arguments, 2, unitTestTest)
   requireNumArgs(arguments, 2)
   requireArgOfType(arguments, 0, ObjType.OTString)
   requireArgOfTypes(arguments, 1, @[ObjType.OTFunction, ObjType.OTFunctionGroup])
