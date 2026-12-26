@@ -2,8 +2,9 @@ import os
 import times
 import tables
 import terminal
+import algorithm
 from sequtils import filter, all
-from strutils import join
+from strutils import join, startsWith, endsWith
 from lexer import newLexer, Lexer
 from ast import Node
 from parser import newParser, Parser, parseProgram
@@ -171,6 +172,21 @@ proc collectFile(file: string, baseDir: string): seq[CollectedSuite] =
       env: env,
       dir: getCurrentDir(),
     ))
+
+proc isTestFile(path: string): bool =
+  let name = extractFilename(path)
+  return name.startsWith("test_") and name.endsWith(".vaja")
+
+proc collectTestFiles*(paths: seq[string]): seq[string] =
+  for path in paths:
+    if dirExists(path):
+      var found: seq[string] = @[]
+      for file in walkDirRec(path):
+        if isTestFile(file):
+          found.add(file)
+      result.add(sorted(found))
+    else:
+      result.add(path)
 
 proc runTests*(files: seq[string]): TestReport =
   let

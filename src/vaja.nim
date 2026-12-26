@@ -13,7 +13,7 @@ from compiler import newCompiler, compile, toBytecode, Bytecode
 from builtins import globals
 from vm import VM, newVM, runVM, lastPoppedStackElement, globalsSize
 from symbol_table import newSymbolTable, SymbolTable, defineBuiltin
-from test_runner import TestReport, runTests, printReport, numFailures
+from test_runner import TestReport, collectTestFiles, runTests, printReport, numFailures
 
 type
   RunMode = enum
@@ -31,6 +31,7 @@ when declared(commandLineParams):
     cliArgs: seq[string] = commandLineParams()
     cliFlags = filter(cliArgs, proc (x: string): bool = x.startsWith("--"))
     execFiles = filter(cliArgs, proc (x: string): bool = x.endsWith(".vaja"))
+    cliPaths = filter(cliArgs, proc (x: string): bool = not x.startsWith("--"))
   if len(execFiles) > 0:
     mode = RMFIle
 
@@ -135,7 +136,12 @@ if mode == RMTestRunner:
   stdout.write("Collecting tests...")
   stdout.flushFile
 
-  let report: TestReport = runTests(execFiles)
+  let testFiles: seq[string] = collectTestFiles(cliPaths)
+  if len(testFiles) == 0:
+    echo "\nNo test files found, give test files or directories with test_*.vaja files"
+    quit(QuitFailure)
+
+  let report: TestReport = runTests(testFiles)
   printReport(report)
 
   if report.numFailures == 0:

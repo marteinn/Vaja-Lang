@@ -6,10 +6,13 @@ from test_runner import
   TestReport,
   TestOutcome,
   runTests,
+  collectTestFiles,
   numTests,
   numFailures
 
-let fixtureDir: string = currentSourcePath().parentDir() / "fixtures" / "runner"
+let
+  fixtureDir: string = currentSourcePath().parentDir() / "fixtures" / "runner"
+  discoveryDir: string = currentSourcePath().parentDir() / "fixtures" / "discovery"
 
 proc run(names: varargs[string]): TestReport =
   var files: seq[string] = @[]
@@ -78,3 +81,17 @@ suite "test runner tests":
     let report = run("not_suite", "passing", "failing")
     check report.numTests == 6
     check report.numFailures == 4
+
+  test "directory finds test_*.vaja files recursively, sorted by path":
+    check collectTestFiles(@[discoveryDir]) == @[
+      discoveryDir / "nested" / "test_c.vaja",
+      discoveryDir / "test_a.vaja",
+      discoveryDir / "test_b.vaja",
+    ]
+
+  test "files are kept as given, next to directories":
+    let file: string = fixtureDir / "passing.vaja"
+    check collectTestFiles(@[file, discoveryDir / "nested"]) == @[
+      file,
+      discoveryDir / "nested" / "test_c.vaja",
+    ]

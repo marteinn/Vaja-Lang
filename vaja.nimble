@@ -23,7 +23,7 @@ proc testFiles(dir: string, ext: string): seq[string] =
 
 task test_vaja, "Run the Väja test suite":
   exec "nim c -o:bin/vaja src/vaja.nim"
-  exec "bin/vaja --test " & testFiles("tests/vaja", ".vaja").join(" ")
+  exec "bin/vaja --test tests/vaja"
 
 task test, "Run all tests":
   for file in testFiles("tests", ".nim"):
