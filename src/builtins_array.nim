@@ -144,7 +144,7 @@ proc arrayTail(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   return newArray(arrayElements=arrayElements)
 
 proc arrayContains(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
-  curryIfMissingArgs(arguments, 2, arrayAppend)
+  curryIfMissingArgs(arguments, 2, arrayContains)
   requireArgOfType(arguments, 1, ObjType.OTArray)
 
   let

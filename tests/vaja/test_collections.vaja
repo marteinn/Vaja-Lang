@@ -12,6 +12,10 @@ suite("Collections", [
   test("Array.reduce", fn () -> Array.reduce(fn (acc, x) -> acc + x, 0, numbers) == 10),
   test("Array.head and Array.last", fn () -> Array.head(numbers) == 1 and Array.last(numbers) == 4),
   test("Array.contains", fn () -> Array.contains(3, numbers) and not Array.contains(9, numbers)),
+  test("Array.contains curried", fn ()
+    let hasThree = Array.contains(3)
+    return hasThree(numbers) and not hasThree([1, 2])
+  end),
   test("arrays are immutable", fn ()
     let pushed = Array.push(5, numbers)
     return Array.len(numbers) == 4 and Array.len(pushed) == 5
@@ -45,6 +49,11 @@ suite("Collections", [
   test("hashmap index", fn () -> colors["red"] == "FF0000"),
   test("HashMap.hasKey", fn () -> HashMap.hasKey("red", colors) and not HashMap.hasKey("blue", colors)),
   test("HashMap.get with default", fn () -> HashMap.get("red", "", colors) == "FF0000" and HashMap.get("blue", "none", colors) == "none"),
+  test("HashMap.get curried one argument at a time", fn () -> HashMap.get("red")("")(colors) == "FF0000"),
+  test("HashMap.get curried with a default", fn ()
+    let redOrNone = HashMap.get("red", "none")
+    return redOrNone(colors) == "FF0000" and redOrNone({}) == "none"
+  end),
   test("HashMap.remove", fn () -> UnitTest.assertEqual({"black": "000000"}, HashMap.remove("red", colors))),
   test("HashMap.update", fn () -> UnitTest.assertEqual({"a": 2}, {"a": 1} |> HashMap.update("a", 2))),
   test("HashMap.update on missing key", fn () -> UnitTest.assertError(fn () -> {"a": 1} |> HashMap.update("b", 2), "Key b not found")),

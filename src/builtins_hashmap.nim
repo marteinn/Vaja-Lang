@@ -154,7 +154,7 @@ proc hashMapHasKey(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
     return OBJ_FALSE
 
 proc hashMapGet(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
-  curryIfMissingArgs(arguments, 2, hashMapHasKey)
+  curryIfMissingArgs(arguments, 3, hashMapGet)
   requireArgOfType(arguments, 0, ObjType.OTString)
   requireArgOfType(arguments, 2, ObjType.OTHashMap)
 
