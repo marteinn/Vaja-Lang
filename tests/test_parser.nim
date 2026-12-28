@@ -441,6 +441,9 @@ b: 2,
     for source in @["let [1, a] = x", "let [a + b] = x", "let [[\"a\"]] = x"]:
       check parseErrors(source) == @["Destructuring only supports names and nested arrays"]
 
+  test "an integer literal that does not fit is a parse error":
+    check parseErrors("9223372036854775808") == @["Integer 9223372036854775808 is too large"]
+
   test "string errors are parse errors":
     check parseErrors("\"a\\qb\"") == @["Unknown escape \\q in string"]
     check parseErrors("let a = \"abc") == @["Unterminated string"]

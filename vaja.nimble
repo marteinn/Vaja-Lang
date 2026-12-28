@@ -22,7 +22,7 @@ proc testFiles(dir: string, ext: string): seq[string] =
   result.sort()
 
 proc buildVaja() =
-  exec "nim c -o:bin/vaja src/vaja.nim"
+  exec "nim c -d:release -o:bin/vaja src/vaja.nim"
 
 proc runNimTests() =
   for file in testFiles("tests", ".nim"):
@@ -104,7 +104,7 @@ task test_test_runner, "Test test runner":
   exec r"nim c -r tests/test_test_runner.nim"
 
 task test_cli, "Test the vaja command line":
-  exec "nim c -o:bin/vaja src/vaja.nim"
+  buildVaja()
   exec r"nim c -r tests/test_cli.nim"
 
 task test_symbol_table, "Test symbol table":

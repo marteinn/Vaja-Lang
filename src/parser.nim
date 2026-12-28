@@ -101,10 +101,12 @@ proc expectPeek(parser: var Parser, tokenType: TokenType): bool =
   return true
 
 proc parseIntegerLiteral(parser: var Parser): Node =
-  var
-    literal: string = parser.curToken.literal
-    intValue: int = parseInt(literal)
-  return newIntegerLiteral(token=parser.curToken, intValue=intValue)
+  let literal: string = parser.curToken.literal
+  try:
+    return newIntegerLiteral(token=parser.curToken, intValue=parseInt(literal))
+  except ValueError:
+    parser.errors.add("Integer " & literal & " is too large")
+    return nil
 
 proc parseFloatLiteral(parser: var Parser): Node =
   var

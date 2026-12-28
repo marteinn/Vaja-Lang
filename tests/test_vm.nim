@@ -79,6 +79,15 @@ suite "vm tests":
     ]
     runTests(tests)
 
+  test "integer overflow":
+    let tests: seq[(string, TestValue)] = @[
+      ("9223372036854775807 + 1", TestValue(valueType: TVTVMError, vmErrorMsg: "Integer overflow")),
+      ("-9223372036854775807 - 2", TestValue(valueType: TVTVMError, vmErrorMsg: "Integer overflow")),
+      ("9223372036854775807 * 2", TestValue(valueType: TVTVMError, vmErrorMsg: "Integer overflow")),
+      ("-(-9223372036854775807 - 1)", TestValue(valueType: TVTVMError, vmErrorMsg: "Integer overflow")),
+    ]
+    runTests(tests)
+
   test "calling functions with arguments and bindings":
     let tests: seq[(string, TestValue)] = @[
       ("""let a = fn(a) a end

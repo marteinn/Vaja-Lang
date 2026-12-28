@@ -65,6 +65,11 @@ suite "cli tests":
     check res.exitCode == 1
     check res.output.contains("Name missing is not defined")
 
+  test "deep recursion stops with an error instead of crashing":
+    let res = runFile("deep_recursion.vaja")
+    check res.exitCode == 1
+    check res.output.contains("Maximum recursion depth exceeded")
+
   test "Http.listen on a port that is taken returns an error":
     let socket = newSocket()
     socket.setSockOpt(OptReuseAddr, true)

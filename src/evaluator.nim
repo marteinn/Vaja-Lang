@@ -3,6 +3,8 @@ import tables
 import sequtils
 from strutils import startsWith, join
 import algorithm
+import options
+from checked_int import checkedAdd, checkedSub, checkedMul, checkedNeg, checkedPow
 
 from ast import
   Node,
@@ -107,17 +109,22 @@ proc evalModule(node: Node, env: var Env): Obj =
 proc divisionByZero(): Obj =
   newError(errorMsg="Division by zero")
 
+proc integerOrOverflow(value: Option[int]): Obj =
+  if value.isNone:
+    return newError(errorMsg="Integer overflow")
+  return newInteger(value.get)
+
 proc evalInfixIntegerExpression(operator: string, left: Obj, right: Obj): Obj =
   if operator in ["/", "%"] and right.intValue == 0:
     return divisionByZero()
 
   case operator:
     of "+":
-      return newInteger(left.intValue + right.intValue)
+      return integerOrOverflow(checkedAdd(left.intValue, right.intValue))
     of "-":
-      return newInteger(left.intValue - right.intValue)
+      return integerOrOverflow(checkedSub(left.intValue, right.intValue))
     of "*":
-      return newInteger(left.intValue * right.intValue)
+      return integerOrOverflow(checkedMul(left.intValue, right.intValue))
     of "/":
       return newFloat(left.intValue / right.intValue)
     of "%":
@@ -125,7 +132,7 @@ proc evalInfixIntegerExpression(operator: string, left: Obj, right: Obj): Obj =
     of "**":
       if right.intValue < 0:
         return newFloat(pow(float(left.intValue), float(right.intValue)))
-      return newInteger(left.intValue ^ right.intValue)
+      return integerOrOverflow(checkedPow(left.intValue, right.intValue))
     of ">":
       return toBoolObj(left.intValue > right.intValue)
     of ">=":
@@ -217,7 +224,7 @@ proc evalInfixExpression(operator: string, left: Obj, right: Obj): Obj =
 
 proc evalMinusOperatorExpression(right: Obj): Obj =
   if right.objType == ObjType.OTInteger:
-    return newInteger(-right.intValue)
+    return integerOrOverflow(checkedNeg(right.intValue))
   if right.objType == ObjType.OTFloat:
     return newFloat(-right.floatValue)
 
@@ -565,7 +572,19 @@ proc evalUnquoteCalls(quoted: Node, env: var Env): Node =
 proc quote(node: Node, env: var Env): Obj =
   return newQuote(evalUnquoteCalls(node, env))
 
+const maxEvalDepth = 12000
+var evalDepth = 0
+
+proc evalNode(node: Node, env: var Env): Obj
+
 proc eval*(node: Node, env: var Env): Obj =
+  if evalDepth >= maxEvalDepth:
+    return newError(errorMsg="Maximum recursion depth exceeded")
+  inc evalDepth
+  defer: dec evalDepth
+  return evalNode(node, env)
+
+proc evalNode(node: Node, env: var Env): Obj =
   case node.nodeType:
     of NTProgram: evalProgram(node, env)
     of NTModule: evalModule(node, env)

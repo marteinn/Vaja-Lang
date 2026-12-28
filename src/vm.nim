@@ -1,5 +1,7 @@
 import strformat
 import tables
+import options
+from checked_int import checkedAdd, checkedSub, checkedMul, checkedNeg
 from compiler import Bytecode
 from frame import Frame, newFrame, getInstructions
 from obj import
@@ -181,10 +183,15 @@ method execNotOperator(vm: var VM, opCode: OpCode): VMError {.base.} =
 
   return VMError(message: fmt"Type {rightObj.objType} does not support not")
 
+proc pushIntegerOrOverflow(vm: var VM, value: Option[int]): VMError =
+  if value.isNone:
+    return VMError(message: "Integer overflow")
+  return vm.push(newInteger(value.get))
+
 method execMinusOperator(vm: var VM, opCode: OpCode): VMError {.base.} =
   let rightObj = vm.pop()
   if rightObj.objType == ObjType.OTInteger:
-    return vm.push(newInteger(-rightObj.intValue))
+    return vm.pushIntegerOrOverflow(checkedNeg(rightObj.intValue))
   return VMError(message: fmt"Type {rightObj.objType} does not support minus")
 
 method execBinaryStringOp(vm: var VM, opCode: OpCode): VMError {.base.} =
@@ -206,11 +213,11 @@ method execBinaryIntOp(vm: var VM, opCode: OpCode): VMError {.base.} =
 
   case opCode:
     of OpAdd:
-      return vm.push(newInteger(leftValue + rightValue))
+      return vm.pushIntegerOrOverflow(checkedAdd(leftValue, rightValue))
     of OpSub:
-      return vm.push(newInteger(leftValue - rightValue))
+      return vm.pushIntegerOrOverflow(checkedSub(leftValue, rightValue))
     of OpMul:
-      return vm.push(newInteger(leftValue * rightValue))
+      return vm.pushIntegerOrOverflow(checkedMul(leftValue, rightValue))
     of OpDiv:
       if rightValue == 0:
         return VMError(message: "Division by zero")

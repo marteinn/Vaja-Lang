@@ -8,6 +8,13 @@ suite("Basics", [
   test("modulo takes the sign of the right side", fn () -> -7 % 3 == 2 and 7 % -3 == -2 and -7 % -3 == -1),
   test("float modulo takes the sign of the right side", fn () -> -7.5 % 2 == 0.5 and 7.5 % -2 == -0.5),
   test("exponent", fn () -> 2 ** 3 == 8),
+  test("results close to the integer limits are exact", fn ()
+    UnitTest.assertEqual(4611686018427387904, 2 ** 62) and \
+    UnitTest.assertEqual(-9223372036854775807 - 1, (-2) ** 63) and \
+    UnitTest.assertEqual(9223372030926249001, 3037000499 * 3037000499) and \
+    UnitTest.assertEqual(9223372036854775807, 9223372036854775806 + 1)
+  end),
+  test("exponent zero gives one", fn () -> 0 ** 0 == 1 and 5 ** 0 == 1),
   test("negative exponent gives a float", fn () -> UnitTest.assertEqual(0.5, 2 ** -1) and type(2 ** -1) == "float"),
   test("float exponent", fn () -> 4 ** 0.5 == 2 and 2.0 ** 3 == 8),
   test("float modulo", fn () -> 5.5 % 2 == 1.5),

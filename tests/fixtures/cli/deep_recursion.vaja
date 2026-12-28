@@ -1,0 +1,2 @@
+fn depth(n) -> if (n == 0) 0 else 1 + depth(n - 1) end
+depth(100000)

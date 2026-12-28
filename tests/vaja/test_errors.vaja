@@ -51,6 +51,21 @@ suite("Errors", [
   test("zero divided by zero", fn () -> assertError(fn () -> 0 / 0, "Division by zero")),
   test("modulo by zero", fn () -> assertError(fn () -> 5 % 0, "Division by zero")),
   test("float modulo by zero", fn () -> assertError(fn () -> 5.5 % 0, "Division by zero")),
+  test("deep recursion returns an error", fn ()
+    let depth = fn (n) -> if (n == 0) 0 else 1 + depth(n - 1) end
+    assertError(fn () -> depth(100000), "Maximum recursion depth exceeded")
+  end),
+  test("recursion works again after the depth limit was hit", fn ()
+    let depth = fn (n) -> if (n == 0) 0 else 1 + depth(n - 1) end
+    assertError(fn () -> depth(100000), "Maximum recursion depth exceeded") and \
+    UnitTest.assertEqual(1500, depth(1500))
+  end),
+  test("addition overflow", fn () -> assertError(fn () -> 9223372036854775807 + 1, "Integer overflow")),
+  test("subtraction overflow", fn () -> assertError(fn () -> -9223372036854775807 - 2, "Integer overflow")),
+  test("multiplication overflow", fn () -> assertError(fn () -> 9223372036854775807 * 2, "Integer overflow")),
+  test("multiplying the smallest integer by -1 overflows", fn () -> assertError(fn () -> (-9223372036854775807 - 1) * -1, "Integer overflow")),
+  test("exponent overflow", fn () -> assertError(fn () -> 2 ** 64, "Integer overflow")),
+  test("negating the smallest integer overflows", fn () -> assertError(fn () -> -(-9223372036854775807 - 1), "Integer overflow")),
   test("if condition must be a boolean", fn () -> assertError(fn () -> if (1) 2 end, "If condition must be a boolean, got OTInteger")),
   test("if condition can not be a string", fn () -> assertError(fn () -> if ("yes") 2 else 3 end, "If condition must be a boolean, got OTString")),
   test("an error in an if condition is returned", fn () -> assertError(fn () -> if (missing) 1 else 2 end, "Name missing is not defined")),

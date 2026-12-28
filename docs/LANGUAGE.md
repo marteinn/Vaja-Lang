@@ -19,6 +19,8 @@
 1
 ```
 
+Integers are 64 bit, from `-9223372036854775808` to `9223372036854775807`. A result outside that range returns the error `Integer overflow`, and a literal that does not fit is a parse error.
+
 ### Float
 
 ```
@@ -188,6 +190,10 @@ IN PROGRESS: Anonymous functions can be curried
 let add = fn'curry (x, y) -> x + y
 add(1)(2)  # 3
 ```
+
+### Recursion
+
+Recursion has a depth limit of roughly 2000 calls, less when each call does more nested work. Going deeper returns the error `Maximum recursion depth exceeded` instead of crashing.
 
 ## If/else
 
