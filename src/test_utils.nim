@@ -16,6 +16,12 @@ template curryIfMissingArgs*(arguments: seq[Obj], numArgs: int, fn: proc) =
       return fn(concat(arguments, args), applyFn)
     return newBuiltin(builtinFn=curry)
 
+proc isError*(obj: Obj): bool =
+  not obj.isNil and obj.objType == ObjType.OTError
+
+proc callbackTypeError*(name: string, want: string, got: Obj): Obj =
+  newError(errorMsg=name & " callback must return a " & want & ", got " & $(got.objType))
+
 template requireArgOfTypes*(arguments: seq[Obj], index: int, reqObjTypes: seq[ObjType]) =
   let arg: Obj = arguments[index]
   if not (arg.objType in reqObjTypes):

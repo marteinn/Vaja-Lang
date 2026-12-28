@@ -1,0 +1,9 @@
+let handler = fn (req)
+  case (req.path)
+    of "/error" -> missing
+    of "/status" -> {"status": "ok"}
+    of _ -> {"status": 200, "body": "hi"}
+  end
+end
+
+Http.createServer() |> Http.addHandler(handler) |> Http.listen(18766)

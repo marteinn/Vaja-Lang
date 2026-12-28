@@ -1,6 +1,7 @@
 import os
 import osproc
 import net
+import httpclient
 import unittest
 from strutils import contains, count, split
 
@@ -69,6 +70,30 @@ suite "cli tests":
     let res = runFile("deep_recursion.vaja")
     check res.exitCode == 1
     check res.output.contains("Maximum recursion depth exceeded")
+
+  test "Http.listen answers 500 when the handler returns an error or a bad response":
+    let server = startProcess(vaja, workingDir=fixtureDir, args=["listen_handler_errors.vaja"], options={poStdErrToStdOut})
+    let client = newHttpClient(timeout=2000)
+    try:
+      var ready = false
+      for _ in 0 ..< 50:
+        try:
+          discard client.getContent("http://127.0.0.1:18766/")
+          ready = true
+          break
+        except CatchableError:
+          sleep(100)
+      check ready
+      let errorResponse = client.get("http://127.0.0.1:18766/error")
+      check errorResponse.code == Http500
+      let statusResponse = client.get("http://127.0.0.1:18766/status")
+      check statusResponse.code == Http500
+      check statusResponse.body == "Internal error, response status must be integer"
+    finally:
+      client.close()
+      server.terminate()
+      discard server.waitForExit()
+      server.close()
 
   test "Http.listen on a port that is taken returns an error":
     let socket = newSocket()

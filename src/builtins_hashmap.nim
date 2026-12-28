@@ -38,7 +38,10 @@ proc hashMapMap(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   var mapped: OrderedTable[string, Obj] = initOrderedTable[string, Obj]()
   for key, val in source.hashMapElements:
     var env: Env = newEnv()
-    mapped[key] = applyFn(fn, @[newStr(strValue=key), val], env)
+    let res: Obj = applyFn(fn, @[newStr(strValue=key), val], env)
+    if isError(res):
+      return res
+    mapped[key] = res
   return newHashMap(hashMapElements=mapped)
 
 proc hashMapFilter(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
@@ -54,7 +57,12 @@ proc hashMapFilter(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   var filtered: OrderedTable[string, Obj] = initOrderedTable[string, Obj]()
   for key, val in source.hashMapElements:
     var env: Env = newEnv()
-    if applyFn(fn, @[newStr(strValue=key), val], env).boolValue:
+    let res: Obj = applyFn(fn, @[newStr(strValue=key), val], env)
+    if isError(res):
+      return res
+    if res.objType != ObjType.OTBoolean:
+      return callbackTypeError("HashMap.filter", "boolean", res)
+    if res.boolValue:
       filtered[key] = val
   return newHashMap(hashMapElements=filtered)
 
@@ -74,6 +82,8 @@ proc hashMapReduce(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   for key, curr in source.hashMapElements:
     var env: Env = newEnv()
     result = applyFn(fn, @[result, curr, newStr(strValue=key)], env)
+    if isError(result):
+      return
 
 proc hashMapToArray(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   requireNumArgs(arguments, 1)

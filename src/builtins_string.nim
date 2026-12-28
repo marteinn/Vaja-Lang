@@ -80,6 +80,10 @@ proc stringMap(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   for ch in sourceString:
     var env: Env = newEnv()
     let res: Obj = applyFn(fn, @[newStr($ch)], env)
+    if isError(res):
+      return res
+    if res.objType != ObjType.OTString:
+      return callbackTypeError("String.map", "string", res)
     mappedStr = mappedStr & res.strValue
 
   return newStr(strValue=mappedStr)
@@ -100,21 +104,22 @@ proc stringFilter(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   for ch in sourceString:
     var env: Env = newEnv()
     let res: Obj = applyFn(fn, @[newStr($ch)], env)
-    if res.objType != OTBoolean:
-      continue
-
-    if not res.boolValue:
-      continue
-    mappedStr = mappedStr & $ch
+    if isError(res):
+      return res
+    if res.objType != ObjType.OTBoolean:
+      return callbackTypeError("String.filter", "boolean", res)
+    if res.boolValue:
+      mappedStr = mappedStr & $ch
 
   return newStr(strValue=mappedStr)
 
 proc stringReduce(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   curryIfMissingArgs(arguments, 3, stringReduce)
+  requireNumArgs(arguments, 3)
   requireArgOfTypes(arguments, 0, @[
     ObjType.OTFunction, ObjType.OTFunctionGroup, ObjType.OTBuiltin
   ])
-  requireArgOfType(arguments, 1, ObjType.OTString)
+  requireArgOfType(arguments, 2, ObjType.OTString)
 
   let
     fn: Obj = arguments[0]
@@ -126,6 +131,8 @@ proc stringReduce(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
     var env: Env = newEnv()
     let curr: Obj = newStr($ch)
     result = applyFn(fn, @[result, curr], env)
+    if isError(result):
+      return
 
 proc stringAppend(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   curryIfMissingArgs(arguments, 2, stringAppend)

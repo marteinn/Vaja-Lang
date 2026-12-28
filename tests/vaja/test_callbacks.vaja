@@ -1,0 +1,26 @@
+let test = UnitTest.test
+let assertError = UnitTest.assertError
+let assertEqual = UnitTest.assertEqual
+
+let failsOnOne = fn (x) -> if (x == 1 or x == "a") missing else x end
+
+UnitTest.suite("Callbacks", [
+  test("Array.map returns a callback error", fn () -> assertError(fn () -> Array.map(failsOnOne, [1, 2]), "Name missing is not defined")),
+  test("Array.filter returns a callback error", fn () -> assertError(fn () -> Array.filter(fn (x) -> missing, [1]), "Name missing is not defined")),
+  test("Array.filter needs a boolean", fn () -> assertError(fn () -> Array.filter(fn (x) -> x, [1]), "Array.filter callback must return a boolean, got OTInteger")),
+  test("Array.reduce returns a callback error", fn () -> assertError(fn () -> Array.reduce(fn (acc, x) -> failsOnOne(x), 0, [1, 2]), "Name missing is not defined")),
+  test("String.map returns a callback error", fn () -> assertError(fn () -> String.map(failsOnOne, "ab"), "Name missing is not defined")),
+  test("String.map needs a string", fn () -> assertError(fn () -> String.map(fn (c) -> 1, "ab"), "String.map callback must return a string, got OTInteger")),
+  test("String.filter returns a callback error", fn () -> assertError(fn () -> String.filter(fn (c) -> missing, "ab"), "Name missing is not defined")),
+  test("String.filter needs a boolean", fn () -> assertError(fn () -> String.filter(fn (c) -> c, "ab"), "String.filter callback must return a boolean, got OTString")),
+  test("String.reduce returns a callback error", fn () -> assertError(fn () -> String.reduce(fn (acc, c) -> failsOnOne(c), "", "ab"), "Name missing is not defined")),
+  test("String.reduce takes any initial value", fn () -> assertEqual(2, String.reduce(fn (acc, c) -> acc + 1, 0, "ab"))),
+  test("HashMap.map returns a callback error", fn () -> assertError(fn () -> HashMap.map(fn (k, v) -> failsOnOne(v), {"a": 1, "b": 2}), "Name missing is not defined")),
+  test("HashMap.filter returns a callback error", fn () -> assertError(fn () -> HashMap.filter(fn (k, v) -> missing, {"a": 1}), "Name missing is not defined")),
+  test("HashMap.filter needs a boolean", fn () -> assertError(fn () -> HashMap.filter(fn (k, v) -> v, {"a": 1}), "HashMap.filter callback must return a boolean, got OTInteger")),
+  test("HashMap.reduce returns a callback error", fn () -> assertError(fn () -> HashMap.reduce(fn (acc, v, k) -> failsOnOne(v), 0, {"a": 1, "b": 2}), "Name missing is not defined")),
+  test("Http.call returns a handler error", fn ()
+    let server = Http.createServer() |> Http.addHandler(fn (req) -> missing)
+    assertError(fn () -> Http.call("/", "get", "", [], server), "Name missing is not defined")
+  end),
+])

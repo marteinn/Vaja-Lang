@@ -58,10 +58,13 @@ proc arrayMap(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   let
     fn: Obj = arguments[0]
     arr: Obj = arguments[1]
-  let mapped: seq[Obj] = map(arr.arrayElements, proc (x: Obj): Obj =
+  var mapped: seq[Obj] = @[]
+  for x in arr.arrayElements:
     var env: Env = newEnv()
-    return applyFn(fn, @[x], env)
-  )
+    let res: Obj = applyFn(fn, @[x], env)
+    if isError(res):
+      return res
+    mapped.add(res)
   return newArray(arrayElements=mapped)
 
 proc arrayReduce(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
@@ -79,6 +82,8 @@ proc arrayReduce(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   for curr in arr.arrayElements:
     var env: Env = newEnv()
     result = applyFn(fn, @[result, curr], env)
+    if isError(result):
+      return
 
 proc arrayFilter(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   curryIfMissingArgs(arguments, 2, arrayFilter)
@@ -90,13 +95,16 @@ proc arrayFilter(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   let
     fn: Obj = arguments[0]
     arr: Obj = arguments[1]
-  let filtered: seq[Obj] = filter(arr.arrayElements, proc (x: Obj): bool =
+  var filtered: seq[Obj] = @[]
+  for x in arr.arrayElements:
     var env: Env = newEnv()
     let res: Obj = applyFn(fn, @[x], env)
-    if res.objType != OTBoolean:
-      return res.boolValue
-    return res.boolValue
-  )
+    if isError(res):
+      return res
+    if res.objType != ObjType.OTBoolean:
+      return callbackTypeError("Array.filter", "boolean", res)
+    if res.boolValue:
+      filtered.add(x)
   return newArray(arrayElements=filtered)
 
 proc arrayPush(arguments: seq[Obj], applyFn: ApplyFunction): Obj =

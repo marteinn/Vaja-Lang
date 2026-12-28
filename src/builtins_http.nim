@@ -147,7 +147,7 @@ proc responseHandlerResponse(req: Request, response: Obj): Future[void] =
 
   if "status" in unpackedResponse and
     unpackedResponse["status"].objType != ObjType.OTInteger:
-    return req.respond(Http500, "Internal error, response body must be integer")
+    return req.respond(Http500, "Internal error, response status must be integer")
 
   if "headers" in unpackedResponse and
     unpackedResponse["headers"].objType != ObjType.OTArray:
@@ -251,6 +251,9 @@ proc httpCall(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
   var fnEnv: Env = newEnv()
   let
     repObj = applyFn(httpServer.handler, handlerArgs, fnEnv)
+  if isError(repObj):
+    return repObj
+  let
     callResp: OrderedTable[string, Obj] = {
       "response": repObj,
       "request": handlerArgs[0],
@@ -288,7 +291,7 @@ proc httpListen(arguments: seq[Obj], applyFn: ApplyFunction): Obj =
       echo response.inspect()
 
     if response.objType == OTError:
-      echo response.inspect()
+      await req.respond(Http500, "Internal error")
     else:
       await responseHandlerResponse(req, response)
 

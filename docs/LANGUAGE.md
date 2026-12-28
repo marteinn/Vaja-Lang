@@ -197,7 +197,7 @@ Operators bind from loosest to tightest:
 
 ## Errors
 
-Errors are values. An error in an operand, argument, `let` or condition stops evaluation and is returned. A file that ends in an error prints it and exits with 1.
+Errors are values. An error in an operand, argument, `let`, condition or callback (such as in `Array.map`) stops evaluation and is returned. A file that ends in an error prints it and exits with 1.
 
 
 ## Imports
@@ -251,7 +251,7 @@ Run tests with `./bin/vaja --test <files or directories>`. Directories are searc
 
 ## Builtin reference
 
-Module functions are curried and take the data last.
+Module functions are curried and take the data last. `filter` callbacks must return a boolean.
 
 ### Functions
 
