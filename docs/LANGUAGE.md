@@ -1,6 +1,6 @@
-## General
+# The Väja language
 
-## Some principles
+## Principles
 
 - Everything is modules and functions
 - All standard library functions are curried, `String.contains("a")` returns a function waiting for the string
@@ -8,259 +8,178 @@
 - `map`, `filter` and `reduce` are used for sequence operations
 - No OOP or inheritance
 - No self/this
-- Variables cannot be re-assigned
+- Variables cannot be reassigned
 
 
-## Supported types
-
-### Integer
+## Syntax basics
 
 ```
-1
+# A comment
+let a = 1  # a trailing comment
+let b = 2; let c = 3
+let total = a + \
+  b
 ```
 
-Integers are 64 bit, from `-9223372036854775808` to `9223372036854775807`. A result outside that range returns the error `Integer overflow`, and a literal that does not fit is a parse error.
+Statements end at a newline or `;`, a `\` at the end of a line continues the statement. Arrays, hashmaps and call arguments can span lines and accept a trailing comma.
 
-### Float
 
-```
-1.1
-```
-
-### Nil/Null
+## Types
 
 ```
+1          # integer, 64 bit
+1.1        # float
+"hello"    # string
+true       # boolean
 nil
+[1, 2, 3]  # array
+{"a": 1}   # hashmap
 ```
+
+Integer results outside 64 bits return the error `Integer overflow`.
 
 ### Strings
 
-Strings are enclosed in `"double quotes"`. These escapes are supported:
-
-| Escape | Character    |
-| ------ | ------------ |
-| `\"`   | double quote |
-| `\\`   | backslash    |
-| `\n`   | newline      |
-| `\t`   | tab          |
-
-Any other escape, such as `"\q"`, is a parse error, as is a string without a closing quote. Write `"\\d"` to get a backslash followed by `d`, for example in a regex.
-
-### Booleans
-
 ```
-true
-false
+"hello " ++ "world"
+"a string
+can span lines"
 ```
+
+Supported escapes are `\"`, `\\`, `\n` and `\t`, any other escape is a parse error. Write `"\\d"` for a backslash followed by `d`, for example in a regex.
 
 ### Arrays
 
 ```
-let animals = ["bird", "horse", cat"]
-print(animals[0])  # bird
+let animals = ["bird", "horse", "cat"]
+animals[0]  # "bird"
+animals ++ ["cow"]  # ["bird", "horse", "cat", "cow"]
 ```
 
-Arrays, hashmaps and function call arguments accept a trailing comma.
-
-```
-let colors = [
-    "red",
-    "blue",
-]
-```
-
-### HashMap
+### HashMaps
 
 ```
 let weather = {"monday": "Rain", "tuesday": "Cloudy"}
+weather.monday  # "Rain"
+weather["tuesday"]  # "Cloudy"
+HashMap.insert("wednesday", "Sun", weather)  # a new hashmap
 ```
 
-Hashmap keys can be accessed using a dot syntax.
+Keys are strings. A key is an expression, so `{name: 1}` uses the variable `name` as key.
+
+
+## Variables
 
 ```
-let colors = {"red": "FF0000"}
-colors.red  # FF0000
-```
-
-Adding a new key to hashmap is done by using `HashMap.insert`, which will return a new HashMap.
-
-```
-let colors = {}
-let colorsWithBlack = HashMap.insert("black", "000000", colors)
-```
-
-### Regex
-
-```
-let pattern = Regex.fromString("^hello$")
-```
-
-## Variable assignment
-
-```
-let status = true
 let msg = "hello"
-let num = 1
-let float = 1.1
+let _ignored = 1
 ```
 
-Variables named or starting with `_` are discarded, their value is still evaluated.
+Names starting with `_` are discarded, their value is still evaluated.
 
-If the value is an error, `let` stops there and returns the error.
-
-### Destructing assignment
+### Destructuring
 
 ```
-let [firstColor] = ["red", "blue", "purple"]
-firstColor  # red
+let [first] = ["red", "blue"]  # first is "red"
+let [[x, y], _label] = [[10, 20], "corner"]  # y is 20
 ```
 
-Patterns can be nested, and names starting with `_` are skipped:
-
-```
-let [[x, y], _label] = [[10, 20], "corner"]
-y  # 20
-```
-
-A pattern can only hold names and nested arrays, anything else is a parse error. A missing index returns an error such as `Index 1 out of range`.
+Patterns hold names and nested arrays.
 
 
 ## Functions
 
-Functions are first class and can be both named and anonymous, Väja supports two types of function syntax:
-
-Arrow syntax for short function declarations, where the last statement are automatically returned:
-
 ```
-# Assigned to variable a
-let a = fn () -> 1
-a()  # 1
+let double = fn (x) -> x * 2
 
-# Anonymous
-map(["John", "Paul", "Ringo", "George"], fn (x) -> x)
-```
-
-And fn/end syntax, that allows multiline statments, `return` is optional
-
-```
-# Named function
 fn hello(name)
-  "hello " ++ name
+  let greeting = "hello "
+  greeting ++ name
 end
-hello("Martin")  # "hello Martin"
 
-# Anonymous
-map(["John", "Paul", "Ringo", "George"], fn (x)
-  return x
-end)
-```
-
-Closures look like this
-
-```
 fn adder(x)
   fn (y) -> x + y
 end
 adder(1)(2)  # 3
 ```
 
-Named functions can be pattern matched
+The arrow form takes one expression. In the `fn`/`end` form the last statement is returned, `return` is optional. Parameters named `_` or starting with `_` are ignored.
+
+A function must be called with all its arguments. To curry your own function, return a closure as `adder` does.
+
+### Pattern matching
 
 ```
 fn hello("john") -> "john sings"
-fn hello("ringo") -> "ringo drums"
+fn hello([]) -> "nobody"
+fn hello(name) -> name ++ " listens"
+
 hello("john")  # "john sings"
-
-fn hello(name, "whispers") -> name ++ " whispers"
-fn hello(name, "sings") -> name ++ " sings"
-hello("martin", "sings")  # "martin sings"
+hello("paul")  # "paul listens"
 ```
 
-Parameters named `_` or with a `_` prefix will be ignored
+The first matching clause is used. Values, arrays and hashmaps match by [equality](#equality), a name matches anything. Names inside a pattern do not bind, `fn first([1, x])` never matches.
+
+### Pipes and composition
 
 ```
-fn hello(_) -> 1
-fn greet(_name) -> 1
-fn welcome(_, _, _) -> 1
+[1, 2, 3] \
+|> Array.map(fn (x) -> x * 2) \
+|> Array.filter(fn (x) -> x > 2)  # [4, 6]
+
+let trimAndCapitalize = String.capitalize << String.trim
+trimAndCapitalize("  hello")  # "Hello"
 ```
 
-Calling a function with fewer arguments than it takes returns an arity error, such as `Function with arity 2 called with 1 arguments`. To curry your own function, return a closure as `adder` does above.
+`x |> f(a)` calls `f(a, x)`, `f <| x` calls `f(x)`. `(f << g)(x)` is `f(g(x))`, `(f >> g)(x)` is `g(f(x))`.
 
 ### Recursion
 
-Recursion has a depth limit of roughly 2000 calls, less when each call does more nested work. Going deeper returns the error `Maximum recursion depth exceeded` instead of crashing.
+Recursion is limited to roughly 2000 calls, deeper returns the error `Maximum recursion depth exceeded`.
 
-## If/else
 
-```
-if (1 > 2) 1 end
-
-if (1 > 2)
-    1
-else
-    3
-end
-
-let value = if (1 > 2) true else false end
-
-let value2 = if (false) 1 end  # nil
-```
-
-The condition must be a boolean. `nil` counts as `false`, any other value returns the error `If condition must be a boolean, got OTInteger`.
-
-## Case
+## Control flow
 
 ```
+let value = if (1 > 2) "yes" else "no" end
+if (false) 1 end  # nil
+
 case (1 > 2)
     of true -> "It was true"
-    of false -> "It was false"
-    of _ -> "Anything goes?"
+    of _ -> "Anything else"
 end
 ```
+
+The `if` condition must be a boolean, `nil` counts as `false`. `case` tries its clauses in order and matches like function patterns.
 
 
 ## Equality
 
-`==` and `!=` work on all types. Arrays are equal when their elements are equal in order, hashmaps when they have the same keys with equal values, in any order. Integers and floats compare by value, so `1 == 1.0` is `true`. Values of different types are never equal, `1 == "1"` is `false`. Quotes are equal when they hold the same code. Functions and other values are only equal to themselves.
-
 ```
+1 == 1.0  # true
+1 == "1"  # false
 [1, [2]] == [1, [2]]  # true
 {"a": 1, "b": 2} == {"b": 2, "a": 1}  # true
 ```
 
-Function pattern matching and `case` use the same equality.
+Arrays and hashmaps compare by content, functions only equal themselves.
 
 
-## Operator table
+## Operators
 
-| Operator  | Binary                         | Unary                           |
-| --------- | ------------------------------ | ------------------------------- |
-| `=`       | Assignment                     |                                 |
-| `==`      | Equality                       |                                 |
-| `!=`      | Inequality                     |                                 |
-| `<`       | Less than                      |                                 |
-| `>`       | Greater than                   |                                 |
-| `<=`      | Less or eqal than              |                                 |
-| `>=`      | Greater or eqal than           |                                 |
-| `and`     | Logical and                    |                                 |
-| `or`      | Logical or                     |                                 |
-| `not`     |                                | Logical negation                |
-| `+`       | Addition                       |                                 |
-| `/`       | Division                       |                                 |
-| `-`       | Subtraction                    | Arithmetic negation             |
-| `%`       | Modulo                         |                                 |
-| `**`      | Exponent                       |                                 |
-| `++`      | Inflix increment               |                                 |
-| `\|>`     | Pass value to fn L -> R        |                                 |
-| `<\|`     | Pass value to fn R -> L        |                                 |
-| `<<`      | Functional compositon R -> L   |                                 |
-| `>>`      | Functional compositon L -> R   |                                 |
+| Operator           | Meaning                                  |
+| ------------------ | ---------------------------------------- |
+| `==` `!=`          | Equality, inequality                     |
+| `<` `>` `<=` `>=`  | Comparison of numbers                    |
+| `and` `or` `not`   | Logic on booleans                        |
+| `+` `-` `*` `/`    | Arithmetic, `-` is also negation         |
+| `%`                | Floored modulo, `-7 % 3` is `2`          |
+| `**`               | Exponent                                 |
+| `++`               | Concatenate strings or arrays            |
+| `\|>` `<\|`        | Pipe left to right, right to left        |
+| `<<` `>>`          | Compose right to left, left to right     |
 
-`/` always returns a float, `5 / 2` is `2.5`. `**` returns a float for a negative exponent, `2 ** -1` is `0.5`. `/`, `%` and `**` work on integers and floats.
-
-Dividing or taking the modulo by zero returns the error `Division by zero`, for integers and floats alike.
-
-`%` is floored modulo, so the result has the sign of the right side, like in Python and Lua: `-7 % 3` is `2` and `7 % -3` is `-2`.
+`/` always returns a float. Division or modulo by zero returns the error `Division by zero`.
 
 Operators bind from loosest to tightest:
 
@@ -275,44 +194,34 @@ Operators bind from loosest to tightest:
 9. calls
 10. indexing and `.`
 
-So `2 + 3 * 4 == 14 and not false` reads as `((2 + (3 * 4)) == 14) and (not false)`.
 
+## Errors
 
+Errors are values. An error in an operand, argument, `let` or condition stops evaluation and is returned. A file that ends in an error prints it and exits with 1.
 
 
 ## Imports
 
-Full import
 ```
-import MyLibrary
-
-MyLibrary.sayHi()
+import Shapes  # reads Shapes.vaja next to the file being run
+Shapes.double(2)
 ```
 
-IN PROGRESS: Import certain objects
-```
-from MyLibrary import funcFromMyLibrary
-
-funcFromMyLibrary()
-```
 
 ## Macros
 
 ```
-macro (x, y)
-    quote(1 + 2)
+let unless = macro (condition, body)
+  quote(if (not unquote(condition)) unquote(body) end)
 end
+
+unless(1 > 2, "ran")  # "ran"
 ```
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `quote: id`                                                                  |
-| `unquote: id`                                                                |
+A macro gets its arguments as code. `quote` turns code into a value, `unquote` inserts a value into quoted code.
 
 
-## Unittests
-
-A test file ends in a `UnitTest.suite`, or in an array of suites.
+## Unit tests
 
 ```
 let suite = UnitTest.suite
@@ -322,163 +231,128 @@ let setup = UnitTest.setup
 suite("Counter", [
   setup(fn () -> {"start": 1}),
   test("state comes from setup", fn (state) -> state.start == 1),
-  test("fn/end bodies work too", fn (state)
-    let next = state.start + 1
-    return next == 2
-  end),
   test("doubles", fn () -> UnitTest.assertEqual([2, 4], Array.map(fn (x) -> x * 2, [1, 2]))),
   test("unknown name", fn () -> UnitTest.assertError(fn () -> foo, "Name foo is not defined"))
 ])
 ```
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `suite: string, array[test]`                                                 |
-| `test: string, function`                                                     |
-| `setup: function`                                                            |
-| `assertEqual: expected, actual`                                              |
-| `assertError: function, string`                                              |
+A test file ends in a suite or an array of suites. A test passes when it returns `true`. `setup` runs before each test and its result is passed as `state`.
 
-- `setup` runs before each test, the value it returns is available as `state` in the test. Without `setup`, `state` is an empty hashmap. If `setup` returns an error, every test in the suite fails with it
-- A test passes when its function returns `true`. It fails on `false`, on an error (shown with its message) and on any other value (shown with the value)
-- `assertEqual` returns `true`, or an error showing both values
-- `assertError` calls a function without arguments and returns `true` if it returned an error with the given message
+| Function                        | Description                                        |
+| ------------------------------- | -------------------------------------------------- |
+| `suite(name, tests)`            | A suite of tests and an optional setup             |
+| `test(name, fn)`                | A test                                             |
+| `setup(fn)`                     | Builds the state for each test                     |
+| `assertEqual(expected, actual)` | `true`, or an error showing both values            |
+| `assertError(fn, message)`      | `true` if `fn()` returns an error with `message`   |
 
-### Running tests
-
-```
-./bin/vaja --test tests/vaja
-./bin/vaja --test tests/vaja/test_strings.vaja
-```
-
-Directories are searched recursively for `test_*.vaja` files, other files such as modules imported by tests are skipped. Each test file runs from its own directory, so imports and relative paths resolve next to it.
-
-The run exits with 1 if a test fails or crashes, or if a file cannot be read, does not parse or does not end in a suite. Failures are listed again at the end of the output.
+Run tests with `./bin/vaja --test <files or directories>`. Directories are searched for `test_*.vaja` files, and the run exits with 1 on any failure.
 
 
-## Builtin modules
+## Builtin reference
 
+Module functions are curried and take the data last.
 
 ### Functions
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `print: id`                                                                  |
-| `type: id`                                                                   |
-| `exit`                                                                       |
-| `identity: a -> a`                                                           |
-| `always: a -> b -> a`                                                        |
+| Function          | Description                                 |
+| ----------------- | ------------------------------------------- |
+| `print(value)`    | Prints a value                              |
+| `type(value)`     | The type name, such as `"integer"`          |
+| `identity(value)` | Returns `value`                             |
+| `always(value)`   | A function that always returns `value`      |
+| `exit()`          | Exits the program                           |
 
-`type` returns one of `"integer"`, `"float"`, `"string"`, `"boolean"`, `"nil"`, `"array"`, `"hashmap"`, `"regex"`, `"function"`, `"module"`, `"native"` (such as an Http server) or `"quote"`. Use `Array.len`, `String.len` or `HashMap.len` for lengths.
+### Array
 
+| Function                         | Description                            |
+| -------------------------------- | -------------------------------------- |
+| `len(array)`                     | Number of elements                     |
+| `head(array)`                    | First element                          |
+| `last(array)`                    | Last element                           |
+| `tail(array)`                    | Every element but the first            |
+| `map(fn, array)`                 | `fn(element)` for each element         |
+| `filter(fn, array)`              | Elements where `fn(element)` is `true` |
+| `reduce(fn, initial, array)`     | Folds with `fn(acc, element)`          |
+| `push(value, array)`             | Adds `value` at the end                |
+| `append(first, second)`          | `first ++ second`                      |
+| `deleteAt(index, array)`         | Removes the element at `index`         |
+| `replaceAt(index, value, array)` | Replaces the element at `index`        |
+| `contains(value, array)`         | `true` if an element equals `value`    |
 
-### Array module
+### String
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `len: array`                                                                 |
-| `head: array`                                                                |
-| `last: array`                                                                |
-| `map: fn, array`                                                             |
-| `filter: fn, array`                                                          |
-| `reduce: fn, id, array`                                                      |
-| `push: id, array`                                                            |
-| `deleteAt: id, array`                                                        |
-| `replaceAt: int, id, array`                                                  |
-| `tail: array`                                                                |
-| `contains: id, array`                                                        |
+| Function                      | Description                                  |
+| ----------------------------- | -------------------------------------------- |
+| `len(string)`                 | Length                                       |
+| `split(separator, string)`    | Array of parts                               |
+| `join(separator, array)`      | Joins the elements                           |
+| `append(first, second)`       | `first ++ second`                            |
+| `map(fn, string)`             | `fn(character)` for each character           |
+| `filter(fn, string)`          | Characters where `fn(character)` is `true`   |
+| `reduce(fn, initial, string)` | Folds with `fn(acc, character)`              |
+| `slice(from, to, string)`     | Characters from `from` up to `to`            |
+| `left(count, string)`         | The first `count` characters                 |
+| `right(count, string)`        | The last `count` characters                  |
+| `contains(part, string)`      | `true` if `part` occurs in `string`          |
+| `toUpper(string)`             | Upper case                                   |
+| `toLower(string)`             | Lower case                                   |
+| `capitalize(string)`          | First letter upper case                      |
+| `trim(string)`                | Without surrounding whitespace               |
+| `toArray(string)`             | Array of characters                          |
 
-`head` and `last` return the error `Array is empty` for an empty array, `tail` returns `[]`. `deleteAt`, `replaceAt` and indexing (`arr[5]`) return the error `Index 5 out of range` for an index outside the array, negative indexes included.
+### HashMap
 
+| Function                       | Description                              |
+| ------------------------------ | ---------------------------------------- |
+| `len(hashmap)`                 | Number of keys                           |
+| `empty()`                      | `{}`                                     |
+| `get(key, default, hashmap)`   | The value for `key`, or `default`        |
+| `hasKey(key, hashmap)`         | `true` if `key` exists                   |
+| `insert(key, value, hashmap)`  | Sets `key`                               |
+| `update(key, value, hashmap)`  | Sets an existing `key`                   |
+| `remove(key, hashmap)`         | Removes `key`                            |
+| `map(fn, hashmap)`             | Each value replaced by `fn(key, value)`  |
+| `filter(fn, hashmap)`          | Entries where `fn(key, value)` is `true` |
+| `reduce(fn, initial, hashmap)` | Folds with `fn(acc, value, key)`         |
+| `toArray(hashmap)`             | Array of `[key, value]` pairs            |
 
-### String module
+### Http
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `len: string`                                                                |
-| `split: string string`                                                       |
-| `join: string, array[string]`                                                |
-| `map: fn, string`                                                            |
-| `filter: fn, string`                                                         |
-| `reduce: fn, id, string`                                                     |
-| `append: string, string`                                                     |
-| `slice: int, int, string`                                                    |
-| `toUpper: string`                                                            |
-| `toLower: string`                                                            |
-| `trim: string`                                                               |
-| `capitalize: string`                                                         |
-| `toArray: string`                                                            |
-| `left: int, string`                                                          |
-| `right: int, string`                                                         |
-| `contains: string, string`                                                   |
+| Function                                   | Description                                  |
+| ------------------------------------------ | -------------------------------------------- |
+| `createServer()`                           | A new server                                 |
+| `addHandler(fn, server)`                   | Sets `fn(request)` as handler                |
+| `listen(port, server)`                     | Serves on `0.0.0.0`                          |
+| `call(url, method, body, headers, server)` | Runs the handler without a network, in tests |
 
-`slice`, `left` and `right` are clamped to the string, so `String.left(10, "abc")` is `"abc"`. Negative numbers count as 0.
+The request is a hashmap with `path`, `query`, `method`, `body` and `headers`, among others. The handler returns `{"status": 200, "body": "...", "headers": [["name", "value"]]}`.
 
+### IO
 
-### HashMap module
+| Function                   | Description         |
+| -------------------------- | ------------------- |
+| `readFile(path)`           | The file content    |
+| `writeFile(content, path)` | Writes `content`    |
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `len: hashMap`                                                               |
-| `map: fn, hashMap`                                                           |
-| `filter: fn, hashMap`                                                        |
-| `reduce: fn, id, hashMap`                                                    |
-| `toArray: hashMap`                                                           |
-| `insert: string, id, hashMap`                                                |
-| `remove: string, hashMap`                                                    |
-| `update: string, id, hashMap`                                                |
-| `hasKey: string, hashMap`                                                    |
-| `empty: void`                                                                |
-| `get: string, id, hashMap`                                                   |
+### Regex
 
-
-### Http module
-
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `createServer`                                                               |
-| `addHandler: fn, server`                                                     |
-| `listen: int, server`                                                        |
-| `call: string, string, string, array[[string, string]], server`              |
-
-`listen` serves on `0.0.0.0` on the given port (1 to 65535) and returns an error if the port is out of range, already taken or the server has no handler. `call` runs the handler for a url, method, body and headers without a network, as used in tests.
-
-### IO module
-
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `readFile: path`                                                             |
-| `writeFile: string, string`                                                  |
-
-A file that cannot be read or written returns an error such as `Cannot read file missing.txt`.
-
-### Regexp
-
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `fromString: string`                                                         |
-| `contains: Regex, string`                                                    |
-| `find: Regex, string`                                                        |
-
-An invalid pattern returns an error starting with `Invalid regex`.
+| Function                  | Description                                          |
+| ------------------------- | ---------------------------------------------------- |
+| `fromString(pattern)`     | A regex                                              |
+| `contains(regex, string)` | `true` if the regex matches                          |
+| `find(regex, string)`     | Capture groups of a match at the start, or `[]`      |
 
 ### JSON
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `toJSON: id`                                                                 |
-| `fromJSON: string`                                                           |
-
-Invalid JSON returns an error starting with `Invalid JSON`.
+| Function           | Description          |
+| ------------------ | -------------------- |
+| `toJSON(value)`    | A JSON string        |
+| `fromJSON(string)` | The parsed value     |
 
 ### Base64
 
-| Signature                                                                    |
-| ---------------------------------------------------------------------------- |
-| `encode: string`                                                             |
-| `decode: string`                                                             |
-
-
-## Comments
-
-Comments are written like this `# I am a comment` and stops at newline
+| Function         | Description    |
+| ---------------- | -------------- |
+| `encode(string)` | Base64 encoded |
+| `decode(string)` | Base64 decoded |
