@@ -565,17 +565,6 @@ end
       var evaluated: Obj = evalSource(testPair[0])
       check evaluated.inspect() == testPair[1]
 
-  #test "function currying":
-    #var
-      #tests: ExpectedEvals = @[
-        #("fn a(x, y, z) -> x * y + z; a(1)(2)(3)", "5"),
-      #]
-
-    #for testPair in tests:
-      #var evaluated: Obj = evalSource(testPair[0])
-      #check evaluated.inspect() == testPair[1]
-      #check evaluated.objType == ObjType.OTInteger
-
   test "builtin: type":
     var
       tests: ExpectedEvals = @[

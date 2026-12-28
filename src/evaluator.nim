@@ -284,14 +284,6 @@ proc evalExpressions(expressions: seq[Node], env: var Env): seq[Obj] =
 
   return res
 
-proc extendEnv(env: var Env, functionParams: seq[Node], arguments: seq[Obj]): Env =
-  for index, param in functionParams:
-    if param.identValue.startsWith("_"):
-      continue
-    env = setVar(env, param.identValue, arguments[index])
-
-  return env
-
 proc extendFunctionEnv(env: Env, functionParams: seq[Node], arguments: seq[Obj]): Env =
   var enclosedEnv: Env = newEnclosedEnv(env)
   for index, param in functionParams:
@@ -411,19 +403,6 @@ proc evalCaseExpression(node: Node, env: var Env): Obj =
       return eval(casePattern.consequence, env)
 
   return newError(errorMsg="No clause matching")
-
-proc curryFunction(fn: Obj, arguments: seq[Obj], env: var Env): Obj =
-  var
-    remainingParams: seq[Node] =
-      fn.functionParams[len(arguments)..len(fn.functionParams)-1]
-    functionParams = fn.functionParams[0..len(arguments)-1]
-    enclosedEnv = extendEnv(fn.functionEnv, functionParams, arguments)
-
-  return newFunction(
-    functionBody=fn.functionBody,
-    functionEnv=enclosedEnv,
-    functionParams=remainingParams,
-  )
 
 proc evalIndexOp(left: Obj, index: Obj): Obj =
   if left.objType == ObjType.OTHashMap:
@@ -729,12 +708,6 @@ proc evalNode(node: Node, env: var Env): Obj =
         return arguments[0]
 
       resolveAndApplyFunction(fnBase, arguments, env)
-
-      # Apply currying
-      #if len(arguments) < len(fn.functionParams):
-        #curryFunction(fn, arguments, env)
-      #else:
-        #applyFunction(fn, arguments, env)
     of NTReturnStatement:
       var returnValue: Obj = eval(node.returnValue, env)
       # TODO: Add error check

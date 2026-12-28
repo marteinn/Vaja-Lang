@@ -184,12 +184,7 @@ fn greet(_name) -> 1
 fn welcome(_, _, _) -> 1
 ```
 
-IN PROGRESS: Anonymous functions can be curried
-
-```
-let add = fn'curry (x, y) -> x + y
-add(1)(2)  # 3
-```
+Calling a function with fewer arguments than it takes returns an arity error, such as `Function with arity 2 called with 1 arguments`. To curry your own function, return a closure as `adder` does above.
 
 ### Recursion
 
