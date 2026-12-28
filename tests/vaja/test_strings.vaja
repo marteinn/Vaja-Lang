@@ -17,8 +17,8 @@ suite("Strings", [
     let trimAndCapitalize = String.capitalize << String.trim
     return trimAndCapitalize("   helllo world") == "Helllo world"
   end),
-  test("String.split", fn () -> Array.len(String.split(",", "a,b,c")) == 3),
-  test("Regex.contains", fn () -> Regex.contains(Regex.fromString("a+"), "caaat")),
+  test("String.split", fn () -> UnitTest.assertEqual(["a", "b", "c"], String.split(",", "a,b,c"))),
+  test("Regex.contains", fn () -> Regex.contains(Regex.fromString("a+"), "caaat") and not Regex.contains(Regex.fromString("^a+$"), "caaat")),
   test("Base64.encode", fn () -> Base64.encode("krautrock") == "a3JhdXRyb2Nr"),
   test("Base64.decode reverses encode", fn () -> Base64.decode(Base64.encode("krautrock")) == "krautrock"),
   test("String.split and String.join", fn () -> String.join("-", String.split(" ", "tago mago")) == "tago-mago"),

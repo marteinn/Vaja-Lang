@@ -58,6 +58,18 @@ suite("Functions", [
     fn speak(name, "sings") -> name ++ " sings"
     return speak("martin", "sings") == "martin sings"
   end),
+  test("pattern matching on an empty array", fn ()
+    fn kind([]) -> "empty"
+    fn kind(xs) -> "full"
+    return UnitTest.assertEqual(["empty", "full"], [kind([]), kind([1])])
+  end),
+  test("pattern matching on a hashmap", fn ()
+    fn status({"code": 200}) -> "ok"
+    fn status(other) -> "not ok"
+    return status({"code": 200}) == "ok" and status({"code": 500}) == "not ok"
+  end),
+  test("builtins as callbacks", fn () -> UnitTest.assertEqual(["A", "B"], Array.map(String.toUpper, ["a", "b"]))),
+  test("curried builtins as callbacks", fn () -> UnitTest.assertEqual(["ab"], Array.filter(String.contains("a"), ["ab", "c"]))),
   test("ignored parameters", fn ()
     fn second(_, b) -> b
     return second(1, 2) == 2

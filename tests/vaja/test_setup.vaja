@@ -1,0 +1,11 @@
+let suite = UnitTest.suite
+let test = UnitTest.test
+let setup = UnitTest.setup
+
+suite("Setup", [
+  setup(fn ()
+    return {"items": [1, 2, 3], "name": "inventory"}
+  end),
+  test("state comes from setup", fn (state) -> state.name == "inventory"),
+  test("state can be used in expressions", fn (state) -> UnitTest.assertEqual([2, 4, 6], Array.map(fn (x) -> x * 2, state.items)))
+])

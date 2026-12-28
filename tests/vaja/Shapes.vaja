@@ -1,0 +1,6 @@
+let sides = 4
+
+fn double(x) -> x * 2
+
+fn describe(0) -> "zero"
+fn describe(n) -> "number"

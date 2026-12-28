@@ -6,9 +6,9 @@ let colors = {"red": "FF0000", "black": "000000"}
 
 suite("Collections", [
   test("array index", fn () -> numbers[0] == 1 and numbers[3] == 4),
-  test("array concatenation", fn () -> Array.len(numbers ++ [5, 6]) == 6),
-  test("Array.map", fn () -> Array.map(fn (x) -> x * 2, numbers)[3] == 8),
-  test("Array.filter", fn () -> Array.len(Array.filter(fn (x) -> x % 2 == 0, numbers)) == 2),
+  test("array concatenation", fn () -> UnitTest.assertEqual([1, 2, 3, 4, 5, 6], numbers ++ [5, 6])),
+  test("Array.map", fn () -> UnitTest.assertEqual([2, 4, 6, 8], Array.map(fn (x) -> x * 2, numbers))),
+  test("Array.filter", fn () -> UnitTest.assertEqual([2, 4], Array.filter(fn (x) -> x % 2 == 0, numbers))),
   test("Array.reduce", fn () -> Array.reduce(fn (acc, x) -> acc + x, 0, numbers) == 10),
   test("Array.head and Array.last", fn () -> Array.head(numbers) == 1 and Array.last(numbers) == 4),
   test("Array.contains", fn () -> Array.contains(3, numbers) and not Array.contains(9, numbers)),

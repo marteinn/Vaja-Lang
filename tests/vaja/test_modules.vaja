@@ -1,8 +1,12 @@
 import MathHelpers
+import Shapes
 
 let suite = UnitTest.suite
 let test = UnitTest.test
 
 suite("Modules", [
-  test("imported module function", fn () -> MathHelpers.square(4) == 16)
+  test("imported module function", fn () -> MathHelpers.square(4) == 16),
+  test("module values", fn () -> Shapes.sides == 4),
+  test("several functions in one module", fn () -> Shapes.double(Shapes.sides) == 8),
+  test("pattern matched functions in a module", fn () -> UnitTest.assertEqual(["zero", "number"], [Shapes.describe(0), Shapes.describe(5)]))
 ])

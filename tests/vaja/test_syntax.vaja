@@ -1,0 +1,31 @@
+# A comment on its own line
+let suite = UnitTest.suite
+let test = UnitTest.test
+
+let continued = 1 + \
+  2
+
+suite("Syntax", [
+  test("comments are ignored", fn ()
+    # inside a function
+    let value = 1 # at the end of a line
+    return value == 1
+  end),
+  test("line continuation", fn () -> continued == 3),
+  test("semicolons separate statements", fn ()
+    let a = 1; let b = 2
+    return a + b == 3
+  end),
+  test("strings can span lines", fn ()
+    let text = "first
+second"
+    return UnitTest.assertEqual(["first", "second"], String.split("\n", text))
+  end),
+  test("calls can span lines", fn ()
+    let add = fn (a, b) -> a + b
+    return add(
+      1,
+      2
+    ) == 3
+  end)
+])

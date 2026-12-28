@@ -20,6 +20,11 @@ UnitTest.suite("Http", [
     let res = call("/about", "post").response
     return res.status == 201 and res.body == "post /about"
   end),
+  UnitTest.test("response headers are returned", fn () -> UnitTest.assertEqual([["Content-Type", "text/plain"]], call("/", "get").response.headers)),
+  UnitTest.test("Http.call returns what the handler returns", fn ()
+    let res = Http.createServer() |> Http.addHandler(fn (req) -> 1) |> Http.call("/", "get", "", [])
+    return res.response == 1
+  end),
   UnitTest.test("request is mapped for the handler", fn ()
     let req = call("https://example.com:8080/about?s=1", "get").request
     return UnitTest.assertEqual(
